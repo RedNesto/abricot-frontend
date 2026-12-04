@@ -1,0 +1,32 @@
+.rootContainer {
+  display: flex;
+
+  height: 100vh;
+
+  background-image: url("/assets/login-background.jpg");
+  background-size: cover;
+}
+
+.logo {
+  width: 16em;
+}
+
+.mainContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+
+  width: 40%;
+
+  background-color: #FFFFFF;
+}
+
+.title {
+  color: var(--dark-orange);
+}
+
+.mainContent form {
+  display: flex;
+  flex-direction: column;
+}
