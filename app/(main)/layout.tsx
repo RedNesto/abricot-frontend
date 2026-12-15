@@ -1,22 +1,17 @@
-import type { Metadata } from "next";
 import "@/app/globals.css";
-import { interSans } from "@/app/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AuthGuard from "@/app/(main)/AuthGuard";
+import { Suspense } from "react";
 
-export const metadata: Metadata = {
-  title: "Abricot",
-  description: "",
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={interSans.className}>
-    <body>
-    <Header/>
-    {children}
-    <Footer/>
-    </body>
-    </html>
+    <Suspense>
+      <AuthGuard>
+        <Header/>
+        {children}
+        <Footer/>
+      </AuthGuard>
+    </Suspense>
   );
 }
