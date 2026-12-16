@@ -124,7 +124,7 @@ function isTokenValid(token: string) {
     return false; // Token expiré
   }
 
-  console.debug("Token valide, expire le %s", new Date(decodedToken.exp! * 1000).toLocaleString("fr-FR"))
+  console.debug("Token valide, expire le %s", new Date(decodedToken.exp! * 1000).toLocaleString("fr-FR"));
   return true;
 }
 
@@ -156,6 +156,20 @@ function setAuthData(data: LoginData) {
 export function clearAuthData() {
   authData = null;
   localStorage.removeItem(authDataKey);
+}
+
+export function getLoginUserData() {
+  return getAuthData()?.user;
+}
+
+export function updateLoginUserData(data: PublicUser) {
+  let authData = getAuthData();
+  if (authData) {
+    setAuthData({
+      user: { id: data.id, name: data.name, email: data.email, createdAt: data.createdAt },
+      token: authData.token,
+    });
+  }
 }
 
 function doRequest<ResponseData>(route: string, method: HttpMethod, data: object | null = null, authenticated: boolean = true): Promise<ApiResponse<ResponseData>> {
@@ -200,6 +214,18 @@ export type LoginData = {
 
 export type LoginResponseData = LoginData | ValidationErrorData
 
+export type GetProfileResponseData = {
+  user: UserProfile,
+}
+
+export type EditProfileRequestData = {
+  name?: string,
+  email?: string,
+  password?: string,
+};
+
+export type EditProfileResponseData = GetProfileResponseData | ValidationErrorData;
+
 export const auth = {
   register: (data: RegisterRequestData): Promise<ApiResponse<LoginResponseData>> => {
     return doRequest<LoginResponseData>("/auth/register", "POST", data, false)
@@ -221,6 +247,12 @@ export const auth = {
         return response;
       });
   },
+  getProfile: (): Promise<ApiResponse<GetProfileResponseData>> => {
+    return doRequest<GetProfileResponseData>("/auth/profile", "GET");
+  },
+  editProfile: (data: EditProfileRequestData): Promise<ApiResponse<EditProfileResponseData>> => {
+    return doRequest<GetProfileResponseData>("/auth/profile", "PUT", data);
+  },
 };
 
 
@@ -241,19 +273,19 @@ type GetProjectsResponseData = {
 export const projects = {
   getProjects: (): Promise<ApiResponse<GetProjectsResponseData>> => {
     return doRequest<GetProjectsResponseData>("/projects", "GET");
-  }
-}
+  },
+};
 
 export const allApis = { auth, dashboard, projects };
 
 export function useApi<Type>(
   callback: (api: typeof allApis) => PromiseLike<Type>,
   defaultValue: Type | (() => Type),
-  deps?: DependencyList
+  deps?: DependencyList,
 ): Type {
   const [value, setValue] = useState<Type>(defaultValue);
   useEffect(() => {
-    startTransition(async () => setValue(await callback(allApis)))
+    startTransition(async () => setValue(await callback(allApis)));
   }, deps);
   return value;
 }
