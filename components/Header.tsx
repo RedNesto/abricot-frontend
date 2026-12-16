@@ -4,12 +4,35 @@ import styles from "./Header.module.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import NavLogo from "@/components/NavLogo";
+import { getLoginUserData } from "@/app/api";
+import { useMemo } from "react";
+
+function getInitials(fullname?: string): string {
+  if (!fullname) {
+    return "ME";
+  }
+
+  const words = fullname.split(" ");
+  if (words.length === 0) {
+    return "ME";
+  }
+
+  if (words.length == 1) {
+    return words[0].substring(0, 2).toLocaleUpperCase("fr-FR");
+  }
+
+  const firstInitial = words[0].charAt(0).toLocaleUpperCase("fr-FR");
+  const lastInitial = words[words.length - 1].charAt(0).toLocaleUpperCase("fr-FR");
+  return firstInitial + lastInitial;
+}
 
 export default function Header() {
   const pathname = usePathname();
   const isInDashboard = pathname === "/";
   const isInProjects = pathname.startsWith("/projects");
-  const isInMyAccount = pathname.startsWith("/account");
+  const isInMyProfile = pathname.startsWith("/profile");
+  const fullname = getLoginUserData()?.name;
+  const initials = useMemo(() => getInitials(fullname), [fullname]);
 
   return (
     <header className={styles.header}>
@@ -32,7 +55,7 @@ export default function Header() {
             <p>Projets</p>
           </Link>
         </div>
-        <div className={`${styles.myAccount} ${isInMyAccount ? styles.current : ""}`}><Link href="/account">ME</Link></div>
+        <Link className={`${styles.myAccount} ${isInMyProfile ? styles.current : ""}`} href="/profile">{initials}</Link>
       </nav>
 
     </header>
