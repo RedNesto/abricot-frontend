@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  /* On n'utilise pas cacheComponents puisqu'on fait tout le rendu côté client */
+  cacheComponents: false,
+  partialPrefetching: false,
 };
 
 export default nextConfig;
