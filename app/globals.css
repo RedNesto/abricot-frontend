@@ -49,6 +49,43 @@ body {
   color: var(--foreground);
 }
 
+button {
+  padding: 13px 26px;
+  color: var(--neutral-white);
+
+
+  background-color: var(--neutral-grey-800);
+  border-radius: 10px;
+  border: 1px solid transparent;
+  outline: none;
+
+  transition: all 300ms ease-out;
+}
+
+button:hover, button:focus {
+  background-color: var(--neutral-grey-950);
+}
+
+button:disabled {
+  color: var(--neutral-grey-400);
+  background-color: var(--neutral-grey-200);
+}
+
+a {
+  color: var(--dark-orange);
+
+  transition: all 300ms ease-out;
+}
+
+a:hover, a:focus {
+  color: var(--neutral-grey-950);
+}
+
+a[disabled] {
+  color: var(--neutral-grey-400);
+  pointer-events: none;
+}
+
 .main-container {
   margin: 60px 100px auto 100px;
   padding: 60px 40px;
