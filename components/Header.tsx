@@ -28,7 +28,7 @@ function getInitials(fullname?: string): string {
 
 export default function Header() {
   const pathname = usePathname();
-  const isInDashboard = pathname === "/";
+  const isInDashboard = pathname.startsWith("/dashboard");
   const isInProjects = pathname.startsWith("/projects");
   const isInMyProfile = pathname.startsWith("/profile");
   const fullname = getLoginUserData()?.name;
