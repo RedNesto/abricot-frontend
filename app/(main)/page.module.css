@@ -1,0 +1,136 @@
+.topContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 60px;
+}
+
+.dashboardTitle {
+  margin: 0 0 14px 0;
+
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.dashboardSubTitle {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.viewChipList {
+  margin-left: 5px;
+  margin-bottom: 30px;
+}
+
+
+.assignedTasksTopContainer {
+  display: flex;
+
+  justify-content: space-between;
+}
+
+.assignedTasksTitle {
+  margin: 0 0 8px 0;
+
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.assignedTasksSubTitle {
+  margin: 0;
+
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+
+  height: fit-content;
+
+  padding: 23px 32px;
+
+  color: var(--neutral-grey-600);
+  --icon-fill: var(--neutral-grey-600);
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 8px;
+}
+
+.searchBar input {
+  font-size: 14px;
+  border: none;
+}
+
+.searchBar input:focus {
+  outline: none;
+}
+
+
+.taskCard {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 25px 40px;
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 10px;
+}
+
+.taskCard > div:last-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
+}
+
+.taskCard .title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.taskCard .description {
+  margin: 7px 0 32px 0;
+  color: var(--neutral-grey-600);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.taskCard .infoBar {
+  display: flex;
+
+  justify-self: start;
+  align-items: center;
+  gap: 15px;
+
+  color: var(--neutral-grey-600);
+  --icon-fill: var(--neutral-grey-600);
+
+  font-size: 12px;
+}
+
+.taskCard .infoBar p {
+  display: flex;
+  align-self: center;
+  margin: 0;
+  gap: 5px;
+}
+
+.taskCard .viewButton {
+  padding-left: 44px;
+  padding-right: 44px;
+}
+
+
+.listTasksViewContainer {
+  display: flex;
+  flex-direction: column;
+
+  margin-top: 40px;
+
+  gap: 17px;
+}
