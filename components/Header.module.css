@@ -26,7 +26,7 @@
   padding: 4px;
 }
 
-.navButton {
+a.navButton {
   --foreground: var(--dark-orange);
 
   display: flex;
@@ -42,13 +42,13 @@
   border-radius: 10px;
 }
 
-.navButton.current {
+a.navButton.current {
   color: var(--neutral-white);
   background-color: var(--neutral-grey-950);
   --foreground: #FFFFFF;
 }
 
-.navButton svg path {
+a.navButton svg path {
   fill: var(--foreground);
 }
 
