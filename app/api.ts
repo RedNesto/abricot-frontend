@@ -18,7 +18,7 @@ export type ApiErrorCode =
   // 500
   "INTERNAL_SERVER_ERROR";
 
-export type ApiResponse<ResponseData> = {
+export type ApiResponse<ResponseData = undefined> = {
   success: boolean,
   message: string,
   error?: ApiErrorCode,
@@ -26,20 +26,16 @@ export type ApiResponse<ResponseData> = {
 }
 
 export type ValidationErrorData = {
-  errors: string[],
+  errors: { field: string, message: string }[],
 }
 
 export type PublicUser = {
   id: string,
   email: string,
-  name: string,
-  createdAt: string,
+  name: string | null,
 }
 
-export type UserProfile = {
-  id: string,
-  email: string,
-  name: string,
+export type UserProfile = PublicUser & {
   createdAt: string,
   updatedAt: string,
 }
@@ -49,7 +45,7 @@ export type MemberRole = "ADMIN" | "CONTRIBUTOR"
 export type Project = {
   id: string,
   name: string,
-  description: string,
+  description: string | null,
   ownerId: string,
   owner: PublicUser,
   members: ProjectMember[],
@@ -74,16 +70,16 @@ export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT"
 export type Task = {
   id: string,
   title: string,
-  description: string,
+  description: string | null,
   status: TaskStatus,
   priority: TaskPriority,
-  dueDate: string,
+  dueDate: string | null,
   createdAt: string,
   updatedAt: string,
   projectId: string,
   creatorId: string,
   creator: PublicUser,
-  project: Project,
+  project: Pick<Project, "id" | "name">,
   assignees: TaskAssignee[],
   comments: TaskComment[],
 }
@@ -105,8 +101,6 @@ export type TaskComment = {
   createdAt: string,
   updatedAt: string,
 }
-
-const baseUrl = "http://localhost:8000";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE"
 
@@ -162,11 +156,11 @@ export function getLoginUserData() {
   return getAuthData()?.user;
 }
 
-export function updateLoginUserData(data: PublicUser) {
+export function updateLoginUserData(data: UserProfile) {
   let authData = getAuthData();
   if (authData) {
     setAuthData({
-      user: { id: data.id, name: data.name, email: data.email, createdAt: data.createdAt },
+      user: { id: data.id, name: data.name, email: data.email, createdAt: data.createdAt, updatedAt: data.updatedAt },
       token: authData.token,
     });
   }
@@ -182,6 +176,7 @@ function doRequest<ResponseData>(route: string, method: HttpMethod, data: object
     }
     headers["Authorization"] = "Bearer " + getAuthData()?.token;
   }
+  const baseUrl = "http://" + window.location.hostname + ":8000";
   return fetch(baseUrl + route, {
     method,
     headers,
@@ -205,10 +200,10 @@ export type RegisterRequestData = {
 export type LoginRequestData = {
   email: string,
   password: string,
-} | ValidationErrorData
+}
 
 export type LoginData = {
-  user: PublicUser,
+  user: UserProfile,
   token: string,
 }
 
@@ -221,10 +216,14 @@ export type GetProfileResponseData = {
 export type EditProfileRequestData = {
   name?: string,
   email?: string,
-  password?: string,
 };
 
 export type EditProfileResponseData = GetProfileResponseData | ValidationErrorData;
+
+export type ChangePasswordRequestData = {
+  currentPassword: string,
+  newPassword: string,
+}
 
 export const auth = {
   register: (data: RegisterRequestData): Promise<ApiResponse<LoginResponseData>> => {
@@ -251,7 +250,21 @@ export const auth = {
     return doRequest<GetProfileResponseData>("/auth/profile", "GET");
   },
   editProfile: (data: EditProfileRequestData): Promise<ApiResponse<EditProfileResponseData>> => {
-    return doRequest<GetProfileResponseData>("/auth/profile", "PUT", data);
+    return doRequest<EditProfileResponseData>("/auth/profile", "PUT", data);
+  },
+  changePassword: (data: ChangePasswordRequestData): Promise<ApiResponse<undefined | ValidationErrorData>> => {
+    return doRequest("/auth/password", "PUT", data);
+  },
+};
+
+
+export type SearchUsersResponseData = {
+  users: PublicUser[],
+}
+
+export const users = {
+  search: (query: string): Promise<ApiResponse<SearchUsersResponseData>> => {
+    return doRequest<SearchUsersResponseData>(`/users/search?query=${encodeURIComponent(query)}`, "GET");
   },
 };
 
@@ -260,23 +273,159 @@ export type GetAssignedTasksReponseData = {
   tasks: Task[],
 }
 
+export type DashboardStatsResponseData = {
+  stats: {
+    tasks: {
+      total: number,
+      urgent: number,
+      overdue: number,
+      byStatus: Partial<Record<TaskStatus, number>>,
+    },
+    projects: {
+      total: number,
+    },
+  },
+}
+
 export const dashboard = {
   getAssignedTasks: (): Promise<ApiResponse<GetAssignedTasksReponseData>> => {
     return doRequest<GetAssignedTasksReponseData>("/dashboard/assigned-tasks", "GET");
   },
+  getStats: (): Promise<ApiResponse<DashboardStatsResponseData>> => {
+    return doRequest<DashboardStatsResponseData>("/dashboard/stats", "GET");
+  },
 };
+
 
 type GetProjectsResponseData = {
   projects: Project[],
+}
+
+export type CreateProjectRequestData = {
+  name: string,
+  description?: string,
+  contributors?: string[],
+}
+
+export type EditProjectRequestData = {
+  name?: string,
+  description?: string,
+}
+
+export type ProjectResponseData = {
+  project: Project,
+}
+
+export type CreateContributorRequestData = {
+  email: string,
+  role?: MemberRole,
+}
+
+export type ContributorResponseData = {
+  member: ProjectMember,
 }
 
 export const projects = {
   getProjects: (): Promise<ApiResponse<GetProjectsResponseData>> => {
     return doRequest<GetProjectsResponseData>("/projects", "GET");
   },
+  createProject: (data: CreateProjectRequestData): Promise<ApiResponse<ProjectResponseData>> => {
+    return doRequest<ProjectResponseData>("/projects", "POST", data);
+  },
+  getProject: (projectId: string): Promise<ApiResponse<ProjectResponseData>> => {
+    return doRequest<ProjectResponseData>(`/projects/${encodeURIComponent(projectId)}`, "GET");
+  },
+  editProject: (projectId: string, data: EditProjectRequestData): Promise<ApiResponse<ProjectResponseData>> => {
+    return doRequest<ProjectResponseData>(`/projects/${encodeURIComponent(projectId)}`, "PUT", data);
+  },
+  deleteProject: (projectId: string): Promise<ApiResponse> => {
+    return doRequest(`/projects/${encodeURIComponent(projectId)}`, "DELETE");
+  },
+  addContributor: (projectId: string, data: CreateContributorRequestData): Promise<ApiResponse<ContributorResponseData>> => {
+    return doRequest<ContributorResponseData>(`/projects/${encodeURIComponent(projectId)}/contributors`, "POST", data);
+  },
+  removeContributor: (projectId: string, userId: string): Promise<ApiResponse> => {
+    return doRequest(`/projects/${encodeURIComponent(projectId)}/contributors/${encodeURIComponent(userId)}`, "DELETE");
+  },
 };
 
-export const allApis = { auth, dashboard, projects };
+
+export type TasksResponseData = {
+  tasks: Task[],
+}
+
+export type TaskResponseData = {
+  task: Task,
+}
+
+export type CreateTaskRequestData = {
+  title: string,
+  description?: string,
+  status: TaskStatus,
+  priority: TaskPriority,
+  dueDate?: string,
+  assigneeIds?: string[],
+}
+
+export type EditTaskRequestData = {
+  title?: string,
+  description?: string,
+  status?: TaskStatus,
+  priority?: TaskPriority,
+  dueDate?: string,
+  assigneeIds?: string[],
+}
+
+export const tasks = {
+  getTasks: (projectId: string): Promise<ApiResponse<TasksResponseData>> => {
+    return doRequest<TasksResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks`, "GET");
+  },
+  createTask: (projectId: string, data: CreateTaskRequestData): Promise<ApiResponse<TaskResponseData>> => {
+    return doRequest<TaskResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks`, "POST", data);
+  },
+  getTask: (projectId: string, taskId: string): Promise<ApiResponse<TaskResponseData>> => {
+    return doRequest<TaskResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`, "GET");
+  },
+  editTask: (projectId: string, taskId: string, data: EditTaskRequestData): Promise<ApiResponse<TaskResponseData>> => {
+    return doRequest<TaskResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`, "PUT", data);
+  },
+  deleteTask: (projectId: string, taskId: string): Promise<ApiResponse> => {
+    return doRequest(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`, "DELETE");
+  },
+};
+
+
+export type CommentsResponseData = {
+  comments: TaskComment[],
+}
+
+export type CommentResponseData = {
+  comment: TaskComment,
+}
+
+export type CommentRequestData = {
+  content: string,
+}
+
+export const comments = {
+  getComments: (projectId: string, taskId: string): Promise<ApiResponse<CommentsResponseData>> => {
+    return doRequest<CommentsResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments`, "GET");
+  },
+  createComment: (projectId: string, taskId: string, data: CommentRequestData): Promise<ApiResponse<CommentResponseData>> => {
+    return doRequest<CommentResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments`, "POST", data);
+  },
+  getComment: (projectId: string, taskId: string, commentId: string): Promise<ApiResponse<CommentResponseData>> => {
+    return doRequest<CommentResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`, "GET");
+  },
+  editComment: (projectId: string, taskId: string, commentId: string, data: CommentRequestData): Promise<ApiResponse<CommentResponseData>> => {
+    return doRequest<CommentResponseData>(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`, "PUT", data);
+  },
+  deleteComment: (projectId: string, taskId: string, commentId: string): Promise<ApiResponse> => {
+    return doRequest(`/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/comments/${encodeURIComponent(commentId)}`, "DELETE");
+  },
+};
+
+export const allApis = { auth, users, dashboard, projects, tasks, comments };
 
 export function useApi<Type>(
   callback: (api: typeof allApis) => PromiseLike<Type>,
