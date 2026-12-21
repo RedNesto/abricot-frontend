@@ -1,4 +1,7 @@
 .tag {
+  width: fit-content;
+  height: fit-content;
+
   margin: 0;
   padding: 4px 16px;
 

@@ -55,6 +55,8 @@ export type Project = {
   updatedAt: string,
 }
 
+export type ProjectWithTasks = Project & { tasks: Task[] }
+
 export type ProjectMember = {
   id: string,
   role: MemberRole,
@@ -273,6 +275,10 @@ export type GetAssignedTasksReponseData = {
   tasks: Task[],
 }
 
+export type GetProjectsWithTasksResponseData = {
+  projects: ProjectWithTasks[],
+}
+
 export type DashboardStatsResponseData = {
   stats: {
     tasks: {
@@ -290,6 +296,9 @@ export type DashboardStatsResponseData = {
 export const dashboard = {
   getAssignedTasks: (): Promise<ApiResponse<GetAssignedTasksReponseData>> => {
     return doRequest<GetAssignedTasksReponseData>("/dashboard/assigned-tasks", "GET");
+  },
+  getProjectsWithTasks: (): Promise<ApiResponse<GetProjectsWithTasksResponseData>> => {
+    return doRequest<GetProjectsWithTasksResponseData>("/dashboard/projects-with-tasks", "GET");
   },
   getStats: (): Promise<ApiResponse<DashboardStatsResponseData>> => {
     return doRequest<DashboardStatsResponseData>("/dashboard/stats", "GET");

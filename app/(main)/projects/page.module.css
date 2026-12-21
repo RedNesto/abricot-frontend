@@ -1,0 +1,127 @@
+.topContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 60px;
+}
+
+.dashboardTitle {
+  margin: 0 0 14px 0;
+
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.dashboardSubTitle {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.projectsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 380px);
+  grid-template-rows: repeat(auto-fit, 350px);
+  gap: 16px;
+}
+
+
+.projectCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 30px 34px;
+
+  background-color: #FFFFFF;
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 10px;
+}
+
+.projectCard a {
+  text-decoration: none;
+  color: var(--foreground);
+}
+
+.projectCard .title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.projectCard .description {
+  font-size: 14px;
+  color: var(--neutral-grey-600)
+}
+
+.projectCard .progress {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.projectCard .progress p {
+  margin: 0;
+}
+
+.projectCard .progress progress {
+  width: 100%;
+  pointer-events: none;
+}
+
+.projectCard .progressLabel {
+  font-size: 12px;
+  color: var(--neutral-grey-600);
+}
+
+.projectCard .progressPercent {
+  float: right;
+  font-size: 12px;
+  color: var(--foreground)
+}
+
+.projectCard .progressCaption {
+  font-size: 10px;
+  color: var(--neutral-grey-600);
+}
+
+
+.projectCard .teamLabel {
+  color: var(--neutral-grey-600);
+  --icon-fill: var(--neutral-grey-600);
+  font-size: 10px;
+}
+
+.projectCard .memberCircle {
+  width: 27px;
+  height: 27px;
+  aspect-ratio: 1;
+
+  align-content: center;
+  text-align: center;
+  font-size: 10px;
+
+  background-color: var(--neutral-grey-200);
+  border: 1px solid #FFFFFF;
+  border-radius: 50%;
+}
+
+.projectCard .ownerCircle {
+  background-color: var(--light-orange);
+}
+
+.projectCard .teamList {
+  display: flex;
+  gap: 5px;
+}
+
+.projectCard .memberList {
+  display: flex;
+}
+
+.memberList > * {
+  /* La fonction sibling-index() est relativement nouvelle (~Aout 2026) et
+       ne fonctionnera pas sur d'anciens navigateurs. */
+  transform: translateX(calc((sibling-index() - 1) * -25%));
+}
