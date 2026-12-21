@@ -55,8 +55,10 @@
 
 
 .taskCard {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-areas: "text"
+                       "info";
+  gap: 32px;
 
   padding: 25px 40px;
 
@@ -64,29 +66,37 @@
   border-radius: 10px;
 }
 
-.taskCard > div:last-child {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: end;
+.taskCard .mainText {
+  grid-area: text;
 }
 
 .taskCard .title {
+  width: fit-content;
   font-size: 18px;
   font-weight: 600;
 }
 
 .taskCard .description {
-  margin: 7px 0 32px 0;
+  width: fit-content;
+  margin: 7px 0;
   color: var(--neutral-grey-600);
   font-size: 14px;
   font-weight: 400;
 }
 
-.taskCard .infoBar {
+.taskCard .bottomBar {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
 
-  justify-self: start;
+.taskCard .infoBar {
+  grid-area: info;
+  display: flex;
+  flex-wrap: wrap;
+
+  align-self: end;
   align-items: center;
   gap: 15px;
 
@@ -101,9 +111,27 @@
   align-self: center;
   margin: 0;
   gap: 5px;
+  text-wrap: nowrap;
+}
+
+.taskCard .statusTag {
+  display: flex;
+  justify-content: space-between;
+}
+
+.taskCard .viewButtonWrapper {
+  display: flex;
+  grid-area: view;
+  justify-self: end;
 }
 
 .taskCard .viewButton {
   padding-left: 44px;
   padding-right: 44px;
+}
+
+@media (max-width: 920px) {
+  .taskCard {
+    gap: 8px;
+  }
 }

@@ -11,22 +11,25 @@ function formatDate(rawDate: string) {
   return new Date(rawDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 }
 
-function TaskCard({ task }: { task: Task }) {
+export function TaskCard({ task }: { task: Task }) {
   return (
     <article className={styles.taskCard}>
-      <div>
-        <h3 className={styles.title}>{task.title}</h3>
-        <p className={styles.description}>{task.description}</p>
-
-        <div className={styles.infoBar}>
-          <p>{FolderIcon} {task.project.name}</p> | <p>{CalendarIcon} {formatDate(task.dueDate)}</p> | <p>{CommentIcon} {task.comments.length}</p>
+      <div className={styles.mainText}>
+        <div className={styles.statusTag}>
+          <h3 className={styles.title}>{task.title}</h3>
+          <div><TaskStatusTag taskStatus={task.status}/></div>
         </div>
+        <p className={styles.description}>{task.description}</p>
       </div>
 
-      <div>
-        <TaskStatusTag taskStatus={task.status}/>
-        <Link className={"link-button " + styles.viewButton}
-              href={`/project/${task.projectId}/task/${task.id}`}>Voir</Link>
+      <div className={styles.bottomBar}>
+        <div className={styles.infoBar}>
+          <p>{FolderIcon} {task.project.name}</p>{task.dueDate ? <> | <p>{CalendarIcon} {formatDate(task.dueDate)}</p></> : ""} | <p>{CommentIcon} {task.comments.length}</p>
+        </div>
+        <div className={styles.viewButtonWrapper}>
+          <Link className={"link-button " + styles.viewButton}
+                href={`/project/${task.projectId}/task/${task.id}`}>Voir</Link>
+        </div>
       </div>
     </article>
   );
