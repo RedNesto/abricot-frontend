@@ -9,7 +9,7 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
     <Suspense>
       <AuthGuard>
         <Header/>
-        {children}
+        <div className="content-wrapper">{children}</div>
         <Footer/>
       </AuthGuard>
     </Suspense>
