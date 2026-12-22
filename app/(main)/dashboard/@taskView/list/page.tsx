@@ -1,11 +1,12 @@
 "use client";
 
 import styles from "./page.module.css";
-import { CalendarIcon, CommentIcon, FolderIcon, MagnifierIcon } from "@/app/icons";
+import { CalendarIcon, CommentIcon, FolderIcon } from "@/app/icons";
 import { TaskStatusTag } from "@/components/Tag";
 import { Task, useApi } from "@/app/api";
 import Link from "next/link";
 import { useState } from "react";
+import SearchInput from "@/components/SearchInput";
 
 function formatDate(rawDate: string) {
   return new Date(rawDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
@@ -28,7 +29,7 @@ export function TaskCard({ task }: { task: Task }) {
         </div>
         <div className={styles.viewButtonWrapper}>
           <Link className={"link-button " + styles.viewButton}
-                href={`/project/${task.projectId}/task/${task.id}`}>Voir</Link>
+                href={`/project/${task.projectId}/?taskId=${task.id}`}>Voir</Link>
         </div>
       </div>
     </article>
@@ -48,15 +49,11 @@ export default function ListTasksView() {
           <p className={"sub-header " + styles.assignedTasksSubTitle}>Par ordre de priorité</p>
         </div>
 
-        <div className={styles.searchBar}>
-          <input type="text" placeholder="Rechercher une tâche"
-                 value={searchTerms} onChange={e => setSearchTerms(e.target.value)}/>
-          {MagnifierIcon}
-        </div>
+        <SearchInput placeholder="Rechercher une tâche" value={searchTerms} onChangeAction={setSearchTerms}/>
       </div>
 
       <div className={styles.listTasksViewContainer}>
-        {tasks.filter(task => task.title.includes(searchTerms) || task.description.includes(searchTerms))
+        {tasks.filter(task => task.title.includes(searchTerms) || task.description?.includes(searchTerms))
           .map(task => <TaskCard key={task.id} task={task}/>)}
       </div>
     </section>

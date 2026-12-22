@@ -1,0 +1,326 @@
+.topContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 50px;
+}
+
+.projectInfoContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.backButton {
+  margin-left: -68px;
+  float: left;
+}
+
+.projectNameContainer {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.projectName {
+  margin: 0;
+
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.editProject {
+  font-size: 14px;
+}
+
+.projectDescription {
+  margin: 0;
+
+  color: var(--neutral-grey-600);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.topButtonBar {
+  display: flex;
+  justify-content: stretch;
+  gap: 12px;
+}
+
+.aiButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background-color: var(--dark-orange);
+  --icon-fill: #FFFFFF;
+}
+
+
+.contributors {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 50px;
+  margin-bottom: 34px;
+
+  background-color: var(--neutral-grey-100);
+  border-radius: 10px;
+}
+
+.contributorsHeader {
+  display: flex;
+  gap: 8px;
+}
+
+.contributorsHeader h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.contributorsHeader p {
+  margin: 0;
+  color: var(--neutral-grey-600);
+  font-size: 16px;
+  text-wrap: nowrap;
+}
+
+.contributorList {
+  display: flex;
+  flex-wrap: balance;
+  justify-content: end;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.contributorList li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.memberCircle {
+  width: 27px;
+  height: 27px;
+  aspect-ratio: 1;
+
+  align-content: center;
+  text-align: center;
+  font-size: 10px;
+
+  background-color: var(--neutral-grey-200);
+  border-radius: 50%;
+}
+
+.ownerCircle {
+  background-color: var(--light-orange);
+}
+
+
+.tasksHeader {
+  display: flex;
+  justify-content: space-between;
+
+  margin-bottom: 40px;
+}
+
+.titleAndDescription h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.titleAndDescription p {
+  margin: 8px 0 0 0;
+  font-size: 16px;
+  color: var(--neutral-grey-600);
+}
+
+.searchBar {
+  display: flex;
+  gap: 16px;
+}
+
+
+.tasksList {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  padding: 0 40px;
+}
+
+.taskCard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  padding: 25px 40px;
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 10px;
+}
+
+.taskCard .headerAndEditButton {
+  display: flex;
+  justify-content: space-between;
+}
+
+.taskCard .header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.taskCard .titleAndStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taskCard h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.taskCard .taskOptionsButton {
+  --icon-fill: var(--neutral-grey-600);
+}
+
+.taskCard .description {
+  margin: 0;
+  font-size: 14px;
+  color: var(--neutral-grey-600);
+  white-space: preserve;
+}
+
+.taskField {
+  margin: 0;
+  font-size: 12px;
+  vertical-align: center;
+  color: var(--neutral-grey-600);
+}
+
+.taskField svg {
+  vertical-align: bottom;
+}
+
+.taskFieldValue {
+  color: var(--neutral-grey-800);
+  --icon-fill: var(--neutral-grey-800);
+}
+
+.assigneeListField {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.assigneeList {
+  display: flex;
+  flex-wrap: balance;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.assigneeList li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.separator {
+  border-top: 1px solid var(--neutral-grey-200);
+}
+
+
+.commentsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+
+  --icon-fill: var(--neutral-grey-950);
+  cursor: pointer;
+}
+
+.commentsHeader p {
+  margin: 0;
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.comment {
+  display: flex;
+  gap: 14px;
+}
+
+.commentContents {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  gap: 18px;
+
+  flex-grow: 1;
+
+  background-color: var(--neutral-grey-100);
+  border-radius: 10px;
+}
+
+.commentContents p {
+  margin: 0;
+}
+
+.commentHeader {
+  display: flex;
+  justify-content: space-between;
+  flex-grow: 1;
+}
+
+.commentAuthor {
+  font-size: 14px;
+}
+
+.commentDate {
+  font-size: 10px;
+  color: var(--neutral-grey-600);
+}
+
+.commentText {
+  font-size: 10px;
+  white-space: preserve;
+}
+
+.comment textArea {
+  font-family: inherit;
+
+  background-color: transparent;
+  border: none;
+  outline: none;
+
+  resize: vertical;
+}
+
+.formContent {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: inherit;
+}
+
+.formContent input[type=submit] {
+  flex-grow: unset;
+  align-self: end;
+}

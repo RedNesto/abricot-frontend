@@ -1,0 +1,23 @@
+.searchInput {
+  display: flex;
+  align-items: center;
+
+  height: fit-content;
+
+  padding: 23px 32px;
+
+  color: var(--neutral-grey-600);
+  --icon-fill: var(--neutral-grey-600);
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 8px;
+}
+
+.searchInput input {
+  font-size: 14px;
+  border: none;
+}
+
+.searchInput input:focus {
+  outline: none;
+}
