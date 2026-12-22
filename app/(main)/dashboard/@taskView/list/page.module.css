@@ -19,31 +19,6 @@
 }
 
 
-.searchBar {
-  display: flex;
-  align-items: center;
-
-  height: fit-content;
-
-  padding: 23px 32px;
-
-  color: var(--neutral-grey-600);
-  --icon-fill: var(--neutral-grey-600);
-
-  border: 1px solid var(--neutral-grey-200);
-  border-radius: 8px;
-}
-
-.searchBar input {
-  font-size: 14px;
-  border: none;
-}
-
-.searchBar input:focus {
-  outline: none;
-}
-
-
 .listTasksViewContainer {
   display: flex;
   flex-direction: column;

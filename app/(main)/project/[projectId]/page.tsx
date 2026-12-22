@@ -1,0 +1,270 @@
+"use client";
+
+import styles from "./page.module.css";
+import * as api from "@/app/api";
+import { getLoginUserData, Task, TaskComment, useApi } from "@/app/api";
+import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
+import { CalendarIcon, ChevronIcon, EllipsisIcon, LeftArrowIcon } from "@/app/icons";
+import Link from "next/link";
+import { getInitials } from "@/app/utils";
+import Tag, { TagKind, TaskStatusTag } from "@/components/Tag";
+import SearchInput from "@/components/SearchInput";
+import { SubmitEventHandler, useDeferredValue, useMemo, useState } from "react";
+
+export default function ProjectPage() {
+  const params = useParams<{ projectId: string }>();
+  const query = useSearchParams();
+  const router = useRouter();
+  const queryTaskIds = query.getAll("taskId");
+
+  const [taskStatusFilter, setTaskStatusFilter] = useState("ALL");
+  const [searchTerms, setSearchTerms] = useState("");
+  const deferredSearchTerms = useDeferredValue(searchTerms, "");
+
+  const getProjectResponse = useApi(async api => api.projects.getProject(params.projectId), null, [params.projectId]);
+  const getTasksResponse = useApi(async api => api.tasks.getTasks(params.projectId), null, [params.projectId]);
+
+  const project = getProjectResponse?.data.project;
+  const tasks = getTasksResponse?.data?.tasks;
+
+  const filteredTasks = useMemo(() => {
+    if (!tasks) return [];
+
+    const isStatusAll = taskStatusFilter == "ALL";
+    if (searchTerms.length === 0 && isStatusAll) {
+      return tasks.filter(task => queryTaskIds.includes(task.id))
+    }
+
+    return tasks.filter(task => {
+      if (!isStatusAll && taskStatusFilter !== task.status) {
+        return false;
+      }
+
+      // TODO gérer casse + diacritiques, idem dans le dashboard
+      if (task.title.includes(searchTerms) || task.description?.includes(searchTerms)) {
+        return true;
+      }
+
+      return false;
+    });
+  }, [taskStatusFilter, deferredSearchTerms, tasks]);
+
+  if (getProjectResponse && !getProjectResponse.success) {
+    notFound();
+  }
+
+  if (!project) return null;
+
+  const onBackButtonClick = () => {
+    router.back();
+  };
+
+  const onCreateTaskClick = () => {
+    alert("Cette fonctionnalité n'est pas implémentée"); // TODO
+  };
+
+  const onAiClick = () => {
+    alert("Cette fonctionnalité n'est pas implémentée"); // TODO
+  };
+
+  return (
+    <main>
+      <div className={styles.topContainer}>
+        <div>
+          <button className={"icon-button " + styles.backButton} aria-label="Retour"
+                  onClick={onBackButtonClick}>{LeftArrowIcon}</button>
+          <div className={styles.projectInfoContainer}>
+            <div className={styles.projectNameContainer}>
+              <h1 className={styles.projectName}>{project.name}</h1>
+              <Link className={styles.editProject} href={`/project/${params.projectId}/edit`}>Modifier</Link>
+            </div>
+            <p className={styles.projectDescription}>{project.description}</p>
+          </div>
+        </div>
+
+        <div className={styles.topButtonBar}>
+          <button onClick={onCreateTaskClick}>Créer une tâche</button>
+          {/*TODO <button onClick={onAiClick} className={styles.aiButton}>{AiIcon} IA</button>*/}
+        </div>
+      </div>
+
+      <section className={styles.contributors}>
+        <div className={styles.contributorsHeader}>
+          <h2>Contributeurs</h2>
+          <p>{project.members.length} personnes</p>
+        </div>
+
+        <ul className={styles.contributorList}>
+          <li>
+            <div className={styles.memberCircle + " " + styles.ownerCircle}
+                 title={project.owner.name + "(Propriétaire)"}>{getInitials(project.owner.name)}</div>
+            <Tag kind={TagKind.BrandOrange}>Propriétaire</Tag>
+          </li>
+          {project.members.map(member => (
+            <li key={member.id}>
+              <div className={styles.memberCircle}>{getInitials(member.user.name)}</div>
+              <Tag kind={TagKind.Grey}>{member.user.name}</Tag>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="main-container">
+        <div className={styles.tasksHeader}>
+          <div className={styles.titleAndDescription}>
+            <h2>Tâches</h2>
+            <p>Par ordre de priorité</p>
+          </div>
+
+          <div className={styles.searchBar}>
+            {/* TODO dropdown custom stylisé */}
+            <select name="taskStatus" aria-label="Statut de la tâche" value={taskStatusFilter}
+                    onChange={e => setTaskStatusFilter(e.target.value)}>
+              <option value="ALL">Statut</option>
+              <option value="TODO">À faire</option>
+              <option value="IN_PROGRESS">En cours</option>
+              <option value="DONE">Terminée</option>
+              <option value="CANCELLED">Annulée</option>
+            </select>
+            <SearchInput placeholder="Rechercher une tâche" value={searchTerms} onChangeAction={setSearchTerms}/>
+          </div>
+        </div>
+
+        <div className={styles.tasksList}>
+          {filteredTasks.map(task => (<TaskCard key={task.id} task={task} defaultExpandComments={queryTaskIds.includes(task.id)} />))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function TaskCard({ task, defaultExpandComments = false }: { task: Task, defaultExpandComments?: boolean }) {
+  const dueDateField = useMemo(() => {
+    if (!task.dueDate) return null;
+
+    const dueDate = new Date(task.dueDate);
+    const now = new Date();
+
+    const formatOptions: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
+    if (dueDate.getFullYear() !== now.getFullYear()) {
+      formatOptions.year = "numeric";
+    }
+
+    const formattedDueDate = dueDate.toLocaleString("fr-FR", formatOptions);
+    return (
+      <p className={styles.taskField}>Échéance : <span
+        className={styles.taskFieldValue}>{CalendarIcon} {formattedDueDate}</span></p>
+    );
+  }, [task.dueDate]);
+
+  const [comments, setComments] = useState(task.comments);
+  const [commentsExpanded, setCommentsExpanded] = useState(defaultExpandComments);
+  const [commentInput, setCommentInput] = useState("");
+
+  const maxCommentLength = 2000;
+  const canSubmitComment = useMemo(() => {
+    let trimmedComment = commentInput.trim();
+    return trimmedComment.length > 0 && trimmedComment.length <= maxCommentLength;
+  }, [commentInput]);
+
+  const onSubmit: SubmitEventHandler = async e => {
+    e.preventDefault();
+
+    if (!canSubmitComment) {
+      return;
+    }
+
+    const createCommentResponse = await api.comments.createComment(task.projectId, task.id, { content: commentInput });
+    if (!createCommentResponse.success) {
+      alert("Le commentaire n'a pas pu être envoyé : " + createCommentResponse.message);
+      return;
+    }
+
+    setCommentInput("");
+    setComments(comments.concat([createCommentResponse.data.comment]));
+  };
+
+  return (
+    <article className={styles.taskCard}>
+      <div className={styles.headerAndEditButton}>
+        <div className={styles.header}>
+          <div className={styles.titleAndStatus}>
+            <h3>{task.title}</h3>
+            <TaskStatusTag taskStatus={task.status}/>
+          </div>
+          <p className={styles.description}>{task.description}</p>
+        </div>
+        <button className={"icon-button " + styles.taskOptionsButton}>{EllipsisIcon}</button>
+      </div>
+
+      {dueDateField}
+
+      <div className={styles.assigneeListField}>
+        <p className={styles.taskField}>Assignée à : </p>
+        <ul className={styles.assigneeList}>
+          {task.assignees.map(member => (
+            <li key={member.id}>
+              <div className={styles.memberCircle}>{getInitials(member.user.name)}</div>
+              <Tag kind={TagKind.Grey}>{member.user.name}</Tag>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className={styles.separator}/>
+
+      <div className={styles.commentsHeader} onClick={() => setCommentsExpanded(!commentsExpanded)}>
+        <p>Commentaires ({comments.length})</p>
+        <div style={{ rotate: commentsExpanded ? "180deg" : undefined }}>{ChevronIcon}</div>
+      </div>
+
+      {commentsExpanded && (
+        <div className={styles.commentsList}>
+          {comments.map(comment => (<TaskCardComment key={comment.id} comment={comment}/>))}
+          <form className={styles.comment} onSubmit={onSubmit}>
+            <div
+              className={styles.memberCircle + " " + styles.ownerCircle}>{getInitials(getLoginUserData()?.name)}</div>
+            <div className={styles.formContent}>
+              <div className={styles.commentContents}>
+                <textarea placeholder="Ajouter un commentaire" value={commentInput}
+                          maxLength={maxCommentLength} minLength={1}
+                          onChange={e => setCommentInput(e.target.value)}/>
+              </div>
+              <input type="submit" value="Envoyer" disabled={!canSubmitComment}/>
+            </div>
+          </form>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function TaskCardComment({ comment }: { comment: TaskComment }) {
+  const creationDate = new Date(comment.createdAt);
+  const now = new Date();
+  const dateFormatOptions: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
+  if (now.getFullYear() !== creationDate.getFullYear()) {
+    dateFormatOptions.year = "numeric";
+  }
+
+  const formattedDate = creationDate.toLocaleDateString("fr-FR", dateFormatOptions);
+  const formattedTime = creationDate.toLocaleTimeString("fr-FR", { timeStyle: "short" });
+
+  let memberCircleStyle = styles.memberCircle;
+  if (getLoginUserData()?.id === comment.authorId) {
+    memberCircleStyle += " " + styles.ownerCircle;
+  }
+
+  return (
+    <article className={styles.comment}>
+      <div className={memberCircleStyle}>{getInitials(comment.author.name)}</div>
+      <div className={styles.commentContents}>
+        <div className={styles.commentHeader}>
+          <p className={styles.commentAuthor}>{comment.author.name}</p>
+          <p className={styles.commentDate}>{formattedDate}, {formattedTime}</p>
+        </div>
+        <p className={styles.commentText}>{comment.content}</p>
+      </div>
+    </article>
+  );
+}
