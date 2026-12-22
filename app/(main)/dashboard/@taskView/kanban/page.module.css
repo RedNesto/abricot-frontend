@@ -1,0 +1,36 @@
+.kanbanBoard {
+  display: flex;
+  gap: 22px;
+}
+
+.kanbanColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+
+  width: 420px;
+
+  padding: 40px 24px;
+
+  background-color: var(--neutral-white);
+  border: 1px solid var(--system-error-red-light);
+  border-radius: 10px;
+}
+
+.kanbanColumnHeader {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kanbanBoard h2 {
+  color: var(--neutral-grey-800);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.kanbanColumnContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

@@ -1,0 +1,42 @@
+.tag {
+  width: fit-content;
+  height: fit-content;
+
+  margin: 0;
+  padding: 4px 16px;
+
+  font-size: 14px;
+  text-wrap: nowrap;
+
+  border-radius: 50px;
+}
+
+.tagSuccess {
+  color: var(--system-success-green);
+  background-color: var(--system-success-green-light);
+}
+
+.tagError {
+  color: var(--system-error-red);
+  background-color: var(--system-error-red-light);
+}
+
+.tagWarning {
+  color: var(--system-warning-orange);
+  background-color: var(--system-warning-orange-light);
+}
+
+.tagInfo {
+  color: var(--system-info-blue);
+  background-color: var(--system-info-blue-light);
+}
+
+.tagBrand {
+  color: var(--dark-orange);
+  background-color: var(--light-orange);
+}
+
+.tagGrey {
+  color: var(--neutral-grey-600);
+  background-color: var(--neutral-grey-200);
+}

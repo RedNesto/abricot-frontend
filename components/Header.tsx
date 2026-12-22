@@ -6,29 +6,11 @@ import { usePathname } from "next/navigation";
 import NavLogo from "@/components/NavLogo";
 import { getLoginUserData } from "@/app/api";
 import { useMemo } from "react";
-
-function getInitials(fullname?: string): string {
-  if (!fullname) {
-    return "ME";
-  }
-
-  const words = fullname.split(" ");
-  if (words.length === 0) {
-    return "ME";
-  }
-
-  if (words.length == 1) {
-    return words[0].substring(0, 2).toLocaleUpperCase("fr-FR");
-  }
-
-  const firstInitial = words[0].charAt(0).toLocaleUpperCase("fr-FR");
-  const lastInitial = words[words.length - 1].charAt(0).toLocaleUpperCase("fr-FR");
-  return firstInitial + lastInitial;
-}
+import { getInitials } from "@/app/utils";
 
 export default function Header() {
   const pathname = usePathname();
-  const isInDashboard = pathname === "/";
+  const isInDashboard = pathname.startsWith("/dashboard");
   const isInProjects = pathname.startsWith("/projects");
   const isInMyProfile = pathname.startsWith("/profile");
   const fullname = getLoginUserData()?.name;
