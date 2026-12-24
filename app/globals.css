@@ -23,8 +23,11 @@
 
   --background: var(--neutral-grey-50);
   --foreground: var(--neutral-grey-800);
+}
 
-  --font-manrope-sans: sans-serif;
+.dummy-vars {
+  /* La vraie définition provient de Next */
+  --font-manrope-sans: ;
 }
 
 * {
