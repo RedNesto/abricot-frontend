@@ -18,7 +18,7 @@ export default function ProfilePage() {
 
   const profile = getProfileResponse.data.user;
 
-  const onSubmitClick = async () => {
+  const onSubmit = async () => {
     const requestData: EditProfileRequestData = {};
     let updateProfile = false;
     if (newName.length > 0) {
@@ -73,7 +73,7 @@ export default function ProfilePage() {
         <p>{profile.name}</p>
       </div>
 
-      <form>
+      <form className="form" onSubmit={onSubmit}>
         <label htmlFor="name">Nom</label>
         <input type="text" id="name" autoComplete="name" placeholder={profile.name ?? ""} value={newName}
                onChange={e => setNewName(e.target.value)}/>
@@ -91,11 +91,9 @@ export default function ProfilePage() {
         <input type="password" id="current-password" autoComplete="current-password" placeholder="Mot de passe actuel"
                value={currentPassword}
                onChange={e => setCurrentPassword(e.target.value)}/>
-      </form>
 
-      <div>
-        <button onClick={onSubmitClick}>Modifier les informations</button>
-      </div>
+        <input type="submit" value="Modifier les informations"/>
+      </form>
     </main>
   );
 }

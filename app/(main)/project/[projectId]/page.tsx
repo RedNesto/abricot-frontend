@@ -2,14 +2,15 @@
 
 import styles from "./page.module.css";
 import * as api from "@/app/api";
-import { getLoginUserData, Task, TaskComment, useApi } from "@/app/api";
+import { EditTaskRequestData, getLoginUserData, Project, Task, TaskComment, TaskStatus, useApi } from "@/app/api";
 import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
-import { CalendarIcon, ChevronIcon, EllipsisIcon, LeftArrowIcon } from "@/app/icons";
+import { CalendarIcon, ChevronIcon, EllipsisIcon, LeftArrowIcon, XIcon } from "@/app/icons";
 import Link from "next/link";
 import { getInitials } from "@/app/utils";
 import Tag, { TagKind, TaskStatusTag } from "@/components/Tag";
 import SearchInput from "@/components/SearchInput";
-import { SubmitEventHandler, useDeferredValue, useMemo, useState } from "react";
+import { MouseEventHandler, SubmitEventHandler, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export default function ProjectPage() {
   const params = useParams<{ projectId: string }>();
@@ -24,15 +25,16 @@ export default function ProjectPage() {
   const getProjectResponse = useApi(async api => api.projects.getProject(params.projectId), null, [params.projectId]);
   const getTasksResponse = useApi(async api => api.tasks.getTasks(params.projectId), null, [params.projectId]);
 
-  const project = getProjectResponse?.data.project;
-  const tasks = getTasksResponse?.data?.tasks;
+  const project = getProjectResponse?.data?.project;
+  const [updatedTasks, setUpdatedTasks] = useState<Task[] | null>(null);
+  const tasks = updatedTasks ?? getTasksResponse?.data?.tasks;
 
   const filteredTasks = useMemo(() => {
     if (!tasks) return [];
 
     const isStatusAll = taskStatusFilter == "ALL";
-    if (searchTerms.length === 0 && isStatusAll) {
-      return tasks.filter(task => queryTaskIds.includes(task.id))
+    if (searchTerms.length === 0 && isStatusAll && queryTaskIds.length > 0) {
+      return tasks.filter(task => queryTaskIds.includes(task.id));
     }
 
     return tasks.filter(task => {
@@ -66,6 +68,20 @@ export default function ProjectPage() {
   const onAiClick = () => {
     alert("Cette fonctionnalité n'est pas implémentée"); // TODO
   };
+
+  const updateTask = (updatedTask: Task) => {
+    if (!tasks) return;
+
+    const copy = [...tasks];
+    const existingIndex = copy.findIndex(task => task.id === updatedTask.id);
+    if (existingIndex >= 0) {
+      copy[existingIndex] = updatedTask;
+    } else {
+      copy.push(updatedTask);
+    }
+
+    setUpdatedTasks(copy);
+  }
 
   return (
     <main>
@@ -131,14 +147,21 @@ export default function ProjectPage() {
         </div>
 
         <div className={styles.tasksList}>
-          {filteredTasks.map(task => (<TaskCard key={task.id} task={task} defaultExpandComments={queryTaskIds.includes(task.id)} />))}
+          {filteredTasks.map(task => (<TaskCard key={task.id} task={task} project={project}
+                                                updateTaskAction={updateTask}
+                                                defaultExpandComments={queryTaskIds.includes(task.id)}/>))}
         </div>
       </section>
     </main>
   );
 }
 
-function TaskCard({ task, defaultExpandComments = false }: { task: Task, defaultExpandComments?: boolean }) {
+function TaskCard({ task, project, updateTaskAction, defaultExpandComments = false }: {
+  task: Task,
+  project: Project,
+  updateTaskAction: (task: Task) => void,
+  defaultExpandComments?: boolean
+}) {
   const dueDateField = useMemo(() => {
     if (!task.dueDate) return null;
 
@@ -160,6 +183,11 @@ function TaskCard({ task, defaultExpandComments = false }: { task: Task, default
   const [comments, setComments] = useState(task.comments);
   const [commentsExpanded, setCommentsExpanded] = useState(defaultExpandComments);
   const [commentInput, setCommentInput] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+
+  const onEditClick: MouseEventHandler = () => {
+    setIsEditing(true);
+  };
 
   const maxCommentLength = 2000;
   const canSubmitComment = useMemo(() => {
@@ -184,8 +212,17 @@ function TaskCard({ task, defaultExpandComments = false }: { task: Task, default
     setComments(comments.concat([createCommentResponse.data.comment]));
   };
 
+  const onEditDialogClose = (task?: Task) => {
+    if (task) {
+      updateTaskAction(task);
+    }
+    setIsEditing(false);
+  };
+
   return (
     <article className={styles.taskCard}>
+      {isEditing ? <EditTaskDialog task={task} project={project} onCloseAction={onEditDialogClose}/> : null}
+
       <div className={styles.headerAndEditButton}>
         <div className={styles.header}>
           <div className={styles.titleAndStatus}>
@@ -194,7 +231,7 @@ function TaskCard({ task, defaultExpandComments = false }: { task: Task, default
           </div>
           <p className={styles.description}>{task.description}</p>
         </div>
-        <button className={"icon-button " + styles.taskOptionsButton}>{EllipsisIcon}</button>
+        <button className={"icon-button " + styles.taskOptionsButton} onClick={onEditClick}>{EllipsisIcon}</button>
       </div>
 
       {dueDateField}
@@ -266,5 +303,119 @@ function TaskCardComment({ comment }: { comment: TaskComment }) {
         <p className={styles.commentText}>{comment.content}</p>
       </div>
     </article>
+  );
+}
+
+function isoToFormDate(date: string | null) {
+  if (!date) {
+    return date;
+  }
+
+  return date.substring(0, 10);
+}
+
+function defaultDueDate(daysToAdd: number = 7) {
+  const date = new Date();
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCDate(date.getUTCDate() + daysToAdd);
+  return isoToFormDate(date.toISOString());
+}
+
+function EditTaskDialog({ task, project, onCloseAction }: {
+  task: Task,
+  project: Project,
+  onCloseAction: (task?: Task) => void
+}) {
+  const dialogRootRef = useRef<HTMLDialogElement>(null);
+
+  const [title, setTitle] = useState(task.title);
+  const [description, setDescription] = useState(task.description ?? "");
+  const [dueDate, setDueDate] = useState(() => isoToFormDate(task.dueDate) ?? defaultDueDate()!);
+  const [assignees, setAssignees] = useState(() => task.assignees.map(assignee => assignee.userId));
+  const [status, setStatus] = useState(task.status);
+
+  const setAssigneesFromOptions = (options: HTMLCollectionOf<HTMLOptionElement>) => {
+    const assignees: string[] = [];
+    for (let i = 0; i < options.length; i++) {
+      assignees.push(options.item(i)!.value);
+    }
+
+    setAssignees(assignees);
+  };
+
+  useEffect(() => {
+    const dialogRoot = dialogRootRef.current;
+    dialogRoot?.showModal();
+    dialogRoot?.getElementsByTagName("input")?.[0]?.focus();
+  }, []);
+
+  const onFormSubmit: SubmitEventHandler = async (e) => {
+    e.preventDefault();
+
+    const editData: EditTaskRequestData = {};
+    if (title.trim().length > 0) {
+      editData.title = title.trim();
+    }
+
+    if (description.trim().length > 0) {
+      editData.description = description.trim();
+    }
+
+    editData.dueDate = new Date(dueDate).toISOString();
+    editData.assigneeIds = assignees;
+    editData.status = status;
+
+    const editTaskResponse = await api.tasks.editTask(project.id, task.id, editData);
+    if (!editTaskResponse.success) {
+      alert("Impossible de modifier la tâche : " + editTaskResponse.message);
+      return;
+    }
+
+    onCloseAction(editTaskResponse.data.task);
+  };
+
+  return createPortal(
+    <dialog ref={dialogRootRef} closedby="any" onClose={() => onCloseAction()}>
+      <button className="close-dialog-button" onClick={() => onCloseAction()}>{XIcon}</button>
+
+      <h1>Modifier</h1>
+
+      <form className="form" onSubmit={onFormSubmit}>
+        <label>Titre*<br/>
+          <input type="text" value={title} onChange={e => setTitle(e.target.value)}/>
+        </label>
+
+        <label>Description<br/>
+          <input type="text" value={description} onChange={e => setDescription(e.target.value)}/>
+        </label>
+
+        <label>Échéance<br/>
+          <input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)}/>
+        </label>
+
+        <label>Assignée à<br/>
+          {/* TODO à styliser */}
+          <select multiple={true} value={assignees}
+                  onChange={e => setAssigneesFromOptions(e.target.selectedOptions)}>
+            <option value={project.ownerId}>{project.owner.name}</option>
+            {project.members.map(member => (
+              <option key={member.id} value={member.userId}>{member.user.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <label>Statut<br/>
+          {/* TODO à styliser */}
+          <select name="status" value={status} onChange={e => setStatus(e.target.value as TaskStatus)}>
+            <option value="TODO">À faire</option>
+            <option value="IN_PROGRESS">En cours</option>
+            <option value="DONE">Terminée</option>
+          </select>
+        </label>
+
+        <input type="submit" value="Enregistrer"/>
+      </form>
+    </dialog>,
+    document.body,
   );
 }

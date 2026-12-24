@@ -45,7 +45,71 @@ body {
   color: var(--foreground);
 }
 
+dialog {
+  width: 500px;
+  padding: 79px 73px;
+
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+}
+
+dialog:focus {
+  outline: none;
+}
+
+dialog h1 {
+  margin-bottom: 40px;
+
+  font-size: 24px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form label {
+  font-size: 14px;
+}
+
+.form input, .form select {
+  padding: 19px 17px;
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 4px;
+}
+
+.form label > input, .form label > select {
+  width: 100%;
+  margin-top: 7px;
+}
+
+.form input[type=submit] {
+  margin-top: 32px;
+}
+
+.close-dialog-button {
+  position: absolute;
+  top: 38px;
+  right: 40px;
+
+  padding: 8px;
+
+  background-color: transparent;
+
+  --icon-fill: var(--neutral-grey-600);
+}
+
+.close-dialog-button:hover, .close-dialog-button:focus {
+  background-color: unset;
+  border: 1px solid var(--neutral-grey-800);
+}
+
 button, input[type=submit], .link-button {
+  width: fit-content;
+
   padding: 13px 26px;
   color: var(--neutral-white);
   text-decoration: none;
