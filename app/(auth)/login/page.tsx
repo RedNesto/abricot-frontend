@@ -7,6 +7,7 @@ import NavLogo from "@/components/NavLogo";
 import { MouseEventHandler, useState } from "react";
 import * as api from "@/app/api";
 import { useRouter } from "next/navigation";
+import { formatApiError } from "@/app/utils";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -19,10 +20,9 @@ export default function LoginPage() {
     try {
       const loginResponse = await api.auth.login({ email, password });
       if (!loginResponse.success) {
-        alert(`La connexion a échoué : ${loginResponse.message}`);
+        alert(formatApiError(loginResponse, "La connexion a échoué"));
         return;
       }
-
       router.back();
     } catch (e: any) {
       const message = typeof e === "string" ? e : e.message;

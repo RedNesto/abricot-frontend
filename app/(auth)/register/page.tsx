@@ -7,6 +7,7 @@ import NavLogo from "@/components/NavLogo";
 import { MouseEventHandler, useState } from "react";
 import * as api from "@/app/api";
 import { useRouter } from "next/navigation";
+import { formatApiError } from "@/app/utils";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -19,7 +20,7 @@ export default function RegisterPage() {
     try {
       const registerResponse = await api.auth.register({ email, password });
       if ("errors" in registerResponse.data) {
-        alert(`L'inscription a échoué : ${registerResponse.message} -- ${registerResponse.data.errors}`);
+        alert(formatApiError(registerResponse, "L'inscription a échoué"));
         return;
       }
 

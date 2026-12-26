@@ -185,6 +185,10 @@ function doRequest<ResponseData>(route: string, method: HttpMethod, data: object
     body: data ? JSON.stringify(data) : null,
   }).then(res => res.json() as Promise<ApiResponse<ResponseData>>)
     .then(res => {
+      if (!res.success) {
+        console.debug("Requête : %o\nRéponse : %o", { url: baseUrl + route, method, data }, res);
+      }
+
       if (!res.success && res.error === "UNAUTHORIZED") {
         redirect("/login", RedirectType.push);
       }
@@ -231,7 +235,7 @@ export const auth = {
   register: (data: RegisterRequestData): Promise<ApiResponse<LoginResponseData>> => {
     return doRequest<LoginResponseData>("/auth/register", "POST", data, false)
       .then(response => {
-        if ("token" in response.data) {
+        if (response.data && "token" in response.data) {
           setAuthData(response.data);
           console.debug(`Token JWT mis à jour pour l'utilisateur ${response.data.user.email} suite à une inscription`);
         }
@@ -241,7 +245,7 @@ export const auth = {
   login: (data: LoginRequestData): Promise<ApiResponse<LoginResponseData>> => {
     return doRequest<LoginResponseData>("/auth/login", "POST", data, false)
       .then(response => {
-        if ("token" in response.data) {
+        if (response.data && "token" in response.data) {
           setAuthData(response.data);
           console.debug(`Token JWT mis à jour pour l'utilisateur ${response.data.user.email} suite à une connexion`);
         }

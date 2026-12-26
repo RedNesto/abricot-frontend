@@ -11,7 +11,7 @@ import {
   TaskComment,
   useApi
 } from "@/app/api";
-import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
+import { notFound, useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarIcon, ChevronIcon, EllipsisIcon, LeftArrowIcon, XIcon } from "@/app/icons";
 import Link from "next/link";
 import { getInitials } from "@/app/utils";
@@ -21,10 +21,12 @@ import { MouseEventHandler, SubmitEventHandler, useDeferredValue, useEffect, use
 import { createPortal } from "react-dom";
 
 export default function ProjectPage() {
+  const pathname = usePathname();
   const params = useParams<{ projectId: string }>();
   const query = useSearchParams();
   const router = useRouter();
   const queryTaskIds = query.getAll("taskId");
+  const [initialTaskFocus, setInitialTaskFocus] = useState(true);
 
   const [creatingTask, setIsCreatingTask] = useState(false);
 
@@ -43,7 +45,7 @@ export default function ProjectPage() {
     if (!tasks) return [];
 
     const isStatusAll = taskStatusFilter == "ALL";
-    if (searchTerms.length === 0 && isStatusAll && queryTaskIds.length > 0) {
+    if (initialTaskFocus && searchTerms.length === 0 && isStatusAll && queryTaskIds.length > 0) {
       return tasks.filter(task => queryTaskIds.includes(task.id));
     }
 
@@ -100,6 +102,14 @@ export default function ProjectPage() {
     setIsCreatingTask(false);
   };
 
+  const clearInitialTaskFocus = () => {
+    setInitialTaskFocus(false);
+    let clearedSearchParams = new URLSearchParams(query);
+    clearedSearchParams.delete("taskId");
+    let clearedUrl = pathname + "?" + clearedSearchParams;
+    router.push(clearedUrl);
+  };
+
   return (
     <main>
       {creatingTask ? <EditTaskDialog project={project} task={null} onCloseAction={onCreateDialogClose} /> : ""}
@@ -153,21 +163,27 @@ export default function ProjectPage() {
           <div className={styles.searchBar}>
             {/* TODO dropdown custom stylisé */}
             <select name="taskStatus" aria-label="Statut de la tâche" value={taskStatusFilter}
-                    onChange={e => setTaskStatusFilter(e.target.value)}>
+                    onChange={e => {
+                      setTaskStatusFilter(e.target.value);
+                      clearInitialTaskFocus();
+                    }}>
               <option value="ALL">Statut</option>
               <option value="TODO">À faire</option>
               <option value="IN_PROGRESS">En cours</option>
               <option value="DONE">Terminée</option>
               <option value="CANCELLED">Annulée</option>
             </select>
-            <SearchInput placeholder="Rechercher une tâche" value={searchTerms} onChangeAction={setSearchTerms}/>
+            <SearchInput placeholder="Rechercher une tâche" value={searchTerms} onChangeAction={s => {
+              setSearchTerms(s);
+              clearInitialTaskFocus();
+            }}/>
           </div>
         </div>
 
         <div className={styles.tasksList}>
           {filteredTasks.map(task => (<TaskCard key={task.id} task={task} project={project}
                                                 updateTaskAction={updateTask}
-                                                defaultExpandComments={queryTaskIds.includes(task.id)}/>))}
+                                                defaultExpandComments={initialTaskFocus && queryTaskIds.includes(task.id)}/>))}
         </div>
       </section>
     </main>
@@ -432,7 +448,7 @@ function EditTaskDialog({ task, project, onCloseAction }: {
           </select>
         </label>
 
-        <TaskStatusInput allowedStatuses={["TODO", "IN_PROGRESS", "DONE"]} value={status} onValueChange={setStatus} />
+        <TaskStatusInput allowedStatuses={["TODO", "IN_PROGRESS", "DONE"]} value={status} onValueChange={setStatus}/>
 
         <input type="submit" value="Enregistrer"/>
       </form>
