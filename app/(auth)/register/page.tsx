@@ -37,14 +37,16 @@ export default function RegisterPage() {
         <NavLogo/>
         <section>
           <h1 className={`${styles.title} ${manropeSans.className}`}>Connexion</h1>
-          <form>
-            <label htmlFor="email">Email</label>
-            <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)}/>
+          <form className="form">
+            <label>Email<br/>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}/>
+            </label>
 
-            <label htmlFor="password">Mot de passe</label>
-            <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)}/>
+            <label>Mot de passe<br/>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}/>
+            </label>
 
-            <input type="submit" value="S'inscrire" onClick={onRegisterClick}/>
+            <input className={styles.submitButton} type="submit" value="S'inscrire" onClick={onRegisterClick}/>
           </form>
         </section>
         <p>Déjà inscrit ? <Link href="/login">Se connecter</Link></p>

@@ -24,9 +24,20 @@
 
 .title {
   color: var(--dark-orange);
+
+  margin-bottom: 30px;
 }
 
 .mainContent form {
   display: flex;
   flex-direction: column;
+}
+
+/* Haute spécificité requise pour remplacer .form input[type="submit"] */
+input[type=submit].submitButton {
+  width: 90%;
+  align-self: center;
+
+  margin-top: unset;
+  margin-bottom: 21px;
 }
