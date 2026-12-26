@@ -93,6 +93,25 @@ dialog h1 {
   margin-top: 32px;
 }
 
+.form fieldset.tag-group {
+  display: flex;
+  gap: 8px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 2px;
+}
+
+.form fieldset.tag-group:focus-within {
+  outline: 2px solid black;
+  outline-offset: 4px;
+}
+
+.form fieldset.tag-group > legend {
+  margin-bottom: 16px;
+}
+
 .close-dialog-button {
   position: absolute;
   top: 38px;

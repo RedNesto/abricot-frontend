@@ -2,12 +2,20 @@
 
 import styles from "./page.module.css";
 import * as api from "@/app/api";
-import { EditTaskRequestData, getLoginUserData, Project, Task, TaskComment, TaskStatus, useApi } from "@/app/api";
+import {
+  CreateTaskRequestData,
+  EditTaskRequestData,
+  getLoginUserData,
+  Project,
+  Task,
+  TaskComment,
+  useApi
+} from "@/app/api";
 import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
 import { CalendarIcon, ChevronIcon, EllipsisIcon, LeftArrowIcon, XIcon } from "@/app/icons";
 import Link from "next/link";
 import { getInitials } from "@/app/utils";
-import Tag, { TagKind, TaskStatusTag } from "@/components/Tag";
+import Tag, { TagKind, TaskStatusInput, TaskStatusTag } from "@/components/Tag";
 import SearchInput from "@/components/SearchInput";
 import { MouseEventHandler, SubmitEventHandler, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,6 +25,8 @@ export default function ProjectPage() {
   const query = useSearchParams();
   const router = useRouter();
   const queryTaskIds = query.getAll("taskId");
+
+  const [creatingTask, setIsCreatingTask] = useState(false);
 
   const [taskStatusFilter, setTaskStatusFilter] = useState("ALL");
   const [searchTerms, setSearchTerms] = useState("");
@@ -62,7 +72,7 @@ export default function ProjectPage() {
   };
 
   const onCreateTaskClick = () => {
-    alert("Cette fonctionnalité n'est pas implémentée"); // TODO
+    setIsCreatingTask(true);
   };
 
   const onAiClick = () => {
@@ -83,8 +93,16 @@ export default function ProjectPage() {
     setUpdatedTasks(copy);
   }
 
+  const onCreateDialogClose = (task?: Task) => {
+    if (task) {
+      updateTask(task);
+    }
+    setIsCreatingTask(false);
+  };
+
   return (
     <main>
+      {creatingTask ? <EditTaskDialog project={project} task={null} onCloseAction={onCreateDialogClose} /> : ""}
       <div className={styles.topContainer}>
         <div>
           <button className={"icon-button " + styles.backButton} aria-label="Retour"
@@ -306,7 +324,7 @@ function TaskCardComment({ comment }: { comment: TaskComment }) {
   );
 }
 
-function isoToFormDate(date: string | null) {
+function isoToFormDate(date: string | null | undefined) {
   if (!date) {
     return date;
   }
@@ -322,17 +340,17 @@ function defaultDueDate(daysToAdd: number = 7) {
 }
 
 function EditTaskDialog({ task, project, onCloseAction }: {
-  task: Task,
+  task: Task | null,
   project: Project,
   onCloseAction: (task?: Task) => void
 }) {
   const dialogRootRef = useRef<HTMLDialogElement>(null);
 
-  const [title, setTitle] = useState(task.title);
-  const [description, setDescription] = useState(task.description ?? "");
-  const [dueDate, setDueDate] = useState(() => isoToFormDate(task.dueDate) ?? defaultDueDate()!);
-  const [assignees, setAssignees] = useState(() => task.assignees.map(assignee => assignee.userId));
-  const [status, setStatus] = useState(task.status);
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [dueDate, setDueDate] = useState(() => isoToFormDate(task?.dueDate) ?? defaultDueDate()!);
+  const [assignees, setAssignees] = useState(() => task?.assignees?.map(assignee => assignee.userId)) ?? [];
+  const [status, setStatus] = useState(task?.status ?? "TODO");
 
   const setAssigneesFromOptions = (options: HTMLCollectionOf<HTMLOptionElement>) => {
     const assignees: string[] = [];
@@ -365,13 +383,23 @@ function EditTaskDialog({ task, project, onCloseAction }: {
     editData.assigneeIds = assignees;
     editData.status = status;
 
-    const editTaskResponse = await api.tasks.editTask(project.id, task.id, editData);
-    if (!editTaskResponse.success) {
-      alert("Impossible de modifier la tâche : " + editTaskResponse.message);
-      return;
-    }
+    if (task) {
+      const editTaskResponse = await api.tasks.editTask(project.id, task.id, editData);
+      if (!editTaskResponse.success) {
+        alert("Impossible de modifier la tâche : " + editTaskResponse.message);
+        return;
+      }
 
-    onCloseAction(editTaskResponse.data.task);
+      onCloseAction(editTaskResponse.data.task);
+    } else {
+      const createTaskResponse = await api.tasks.createTask(project.id, editData as CreateTaskRequestData)
+      if (!createTaskResponse.success) {
+        alert("Impossible de créer la tâche : " + createTaskResponse.message);
+        return;
+      }
+
+      onCloseAction(createTaskResponse.data.task);
+    }
   };
 
   return createPortal(
@@ -404,14 +432,7 @@ function EditTaskDialog({ task, project, onCloseAction }: {
           </select>
         </label>
 
-        <label>Statut<br/>
-          {/* TODO à styliser */}
-          <select name="status" value={status} onChange={e => setStatus(e.target.value as TaskStatus)}>
-            <option value="TODO">À faire</option>
-            <option value="IN_PROGRESS">En cours</option>
-            <option value="DONE">Terminée</option>
-          </select>
-        </label>
+        <TaskStatusInput allowedStatuses={["TODO", "IN_PROGRESS", "DONE"]} value={status} onValueChange={setStatus} />
 
         <input type="submit" value="Enregistrer"/>
       </form>

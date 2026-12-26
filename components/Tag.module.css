@@ -9,34 +9,47 @@
   text-wrap: nowrap;
 
   border-radius: 50px;
+
+  color: var(--tag-foreground-color);
+  background-color: var(--tag-background-color);
+}
+
+label.tag > input {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+}
+
+label.tag:has(> input:checked) {
+  outline: 1px solid var(--tag-foreground-color)
 }
 
 .tagSuccess {
-  color: var(--system-success-green);
-  background-color: var(--system-success-green-light);
+  --tag-foreground-color: var(--system-success-green);
+  --tag-background-color: var(--system-success-green-light);
 }
 
 .tagError {
-  color: var(--system-error-red);
-  background-color: var(--system-error-red-light);
+  --tag-foreground-color: var(--system-error-red);
+  --tag-background-color: var(--system-error-red-light);
 }
 
 .tagWarning {
-  color: var(--system-warning-orange);
-  background-color: var(--system-warning-orange-light);
+  --tag-foreground-color: var(--system-warning-orange);
+  --tag-background-color: var(--system-warning-orange-light);
 }
 
 .tagInfo {
-  color: var(--system-info-blue);
-  background-color: var(--system-info-blue-light);
+  --tag-foreground-color: var(--system-info-blue);
+  --tag-background-color: var(--system-info-blue-light);
 }
 
 .tagBrand {
-  color: var(--dark-orange);
-  background-color: var(--light-orange);
+  --tag-foreground-color: var(--dark-orange);
+  --tag-background-color: var(--light-orange);
 }
 
 .tagGrey {
-  color: var(--neutral-grey-600);
-  background-color: var(--neutral-grey-200);
+  --tag-foreground-color: var(--neutral-grey-600);
+  --tag-background-color: var(--neutral-grey-200);
 }
