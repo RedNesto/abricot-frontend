@@ -17,16 +17,26 @@ import Link from "next/link";
 import { getInitials } from "@/app/utils";
 import Tag, { TagKind, TaskStatusInput, TaskStatusTag } from "@/components/Tag";
 import SearchInput from "@/components/SearchInput";
-import { MouseEventHandler, SubmitEventHandler, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  MouseEventHandler,
+  Ref, RefCallback,
+  SubmitEventHandler,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 
 export default function ProjectPage() {
-  const pathname = usePathname();
   const params = useParams<{ projectId: string }>();
   const query = useSearchParams();
   const router = useRouter();
-  const queryTaskIds = query.getAll("taskId");
-  const [initialTaskFocus, setInitialTaskFocus] = useState(true);
+  const queryTaskId = query.get("taskId");
+  const focusedTaskRef: RefCallback<HTMLElement> = (focusedTaskCard) => {
+    focusedTaskCard?.scrollIntoView({ behavior: "smooth", block: "start" })
+  };
 
   const [creatingTask, setIsCreatingTask] = useState(false);
 
@@ -45,10 +55,6 @@ export default function ProjectPage() {
     if (!tasks) return [];
 
     const isStatusAll = taskStatusFilter == "ALL";
-    if (initialTaskFocus && searchTerms.length === 0 && isStatusAll && queryTaskIds.length > 0) {
-      return tasks.filter(task => queryTaskIds.includes(task.id));
-    }
-
     return tasks.filter(task => {
       if (!isStatusAll && taskStatusFilter !== task.status) {
         return false;
@@ -100,14 +106,6 @@ export default function ProjectPage() {
       updateTask(task);
     }
     setIsCreatingTask(false);
-  };
-
-  const clearInitialTaskFocus = () => {
-    setInitialTaskFocus(false);
-    let clearedSearchParams = new URLSearchParams(query);
-    clearedSearchParams.delete("taskId");
-    let clearedUrl = pathname + "?" + clearedSearchParams;
-    router.push(clearedUrl);
   };
 
   return (
@@ -163,38 +161,34 @@ export default function ProjectPage() {
           <div className={styles.searchBar}>
             {/* TODO dropdown custom stylisé */}
             <select name="taskStatus" aria-label="Statut de la tâche" value={taskStatusFilter}
-                    onChange={e => {
-                      setTaskStatusFilter(e.target.value);
-                      clearInitialTaskFocus();
-                    }}>
+                    onChange={e => setTaskStatusFilter(e.target.value)}>
               <option value="ALL">Statut</option>
               <option value="TODO">À faire</option>
               <option value="IN_PROGRESS">En cours</option>
               <option value="DONE">Terminée</option>
               <option value="CANCELLED">Annulée</option>
             </select>
-            <SearchInput placeholder="Rechercher une tâche" value={searchTerms} onChangeAction={s => {
-              setSearchTerms(s);
-              clearInitialTaskFocus();
-            }}/>
+            <SearchInput placeholder="Rechercher une tâche" value={searchTerms} onChangeAction={setSearchTerms}/>
           </div>
         </div>
 
         <div className={styles.tasksList}>
           {filteredTasks.map(task => (<TaskCard key={task.id} task={task} project={project}
                                                 updateTaskAction={updateTask}
-                                                defaultExpandComments={initialTaskFocus && queryTaskIds.includes(task.id)}/>))}
+                                                ref={queryTaskId === task.id ? focusedTaskRef : null}
+                                                defaultExpandComments={queryTaskId === task.id}/>))}
         </div>
       </section>
     </main>
   );
 }
 
-function TaskCard({ task, project, updateTaskAction, defaultExpandComments = false }: {
+function TaskCard({ task, project, updateTaskAction, defaultExpandComments = false, ref = null }: {
   task: Task,
   project: Project,
   updateTaskAction: (task: Task) => void,
-  defaultExpandComments?: boolean
+  defaultExpandComments?: boolean,
+  ref?: Ref<HTMLElement>,
 }) {
   const dueDateField = useMemo(() => {
     if (!task.dueDate) return null;
@@ -254,7 +248,7 @@ function TaskCard({ task, project, updateTaskAction, defaultExpandComments = fal
   };
 
   return (
-    <article className={styles.taskCard}>
+    <article className={styles.taskCard} ref={ref}>
       {isEditing ? <EditTaskDialog task={task} project={project} onCloseAction={onEditDialogClose}/> : null}
 
       <div className={styles.headerAndEditButton}>
