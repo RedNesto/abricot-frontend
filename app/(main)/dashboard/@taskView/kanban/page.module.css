@@ -1,14 +1,18 @@
 .kanbanBoard {
   display: flex;
   gap: 22px;
+  overflow: auto;
 }
 
 .kanbanColumn {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
+  flex-shrink: 0;
   gap: 40px;
 
   width: 420px;
+  max-width: 520px;
 
   padding: 40px 24px;
 
