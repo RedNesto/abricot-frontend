@@ -38,7 +38,7 @@ export default function ProjectPage() {
   const router = useRouter();
   const queryTaskId = query.get("taskId");
   const focusedTaskRef: RefCallback<HTMLElement> = (focusedTaskCard) => {
-    focusedTaskCard?.scrollIntoView({ behavior: "smooth", block: "start" })
+    focusedTaskCard?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const [editingProject, setIsEditingProject] = useState(false);
@@ -104,7 +104,7 @@ export default function ProjectPage() {
     }
 
     setUpdatedTasks(copy);
-  }
+  };
 
   const onEditProjectDialogClose = (project?: Project) => {
     if (project) {
@@ -122,8 +122,8 @@ export default function ProjectPage() {
 
   return (
     <main>
-      {editingProject ? <EditProjectDialog project={project} onCloseAction={onEditProjectDialogClose} /> : ""}
-      {creatingTask ? <EditTaskDialog project={project} task={null} onCloseAction={onCreateDialogClose} /> : ""}
+      {editingProject ? <EditProjectDialog project={project} onCloseAction={onEditProjectDialogClose}/> : ""}
+      {creatingTask ? <EditTaskDialog project={project} task={null} onCloseAction={onCreateDialogClose}/> : ""}
       <div className={styles.topContainer}>
         <div>
           <button className={"icon-button " + styles.backButton} aria-label="Retour"
@@ -415,7 +415,7 @@ function EditTaskDialog({ task, project, onCloseAction }: {
 
       onCloseAction(editTaskResponse.data.task);
     } else {
-      const createTaskResponse = await api.tasks.createTask(project.id, editData as CreateTaskRequestData)
+      const createTaskResponse = await api.tasks.createTask(project.id, editData as CreateTaskRequestData);
       if (!createTaskResponse.success) {
         alert("Impossible de créer la tâche : " + createTaskResponse.message);
         return;

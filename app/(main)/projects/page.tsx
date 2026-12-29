@@ -24,7 +24,7 @@ export default function ProjectsPage() {
   const onProjectCreated = () => {
     setIsCreatingProject(false);
     setUpdateCounter(updateCounter + 1);
-  }
+  };
 
   return (
     <main>
@@ -83,12 +83,14 @@ function ProjectCard({ projectId }: { projectId: string }) {
         <p className={styles.teamLabel}>{TeamIcon} Équipe ({(members?.length ?? 0) + 1})</p>
 
         <div className={styles.teamList}>
-          <div className={styles.ownerCircle + " " + styles.memberCircle} title={project.owner.name + " (Propriétaire)"}>{getInitials(project.owner.name)}</div>
+          <div className={styles.ownerCircle + " " + styles.memberCircle}
+               title={project.owner.name + " (Propriétaire)"}>{getInitials(project.owner.name)}</div>
           <Tag kind={TagKind.BrandOrange}>Propriétaire</Tag>
 
           <div className={styles.memberList}>
             {members?.map(member => (
-              <div key={member.id} className={styles.memberCircle} title={member.user.name ?? undefined}>{getInitials(member.user.name)}</div>
+              <div key={member.id} className={styles.memberCircle}
+                   title={member.user.name ?? undefined}>{getInitials(member.user.name)}</div>
             ))}
           </div>
         </div>
@@ -130,7 +132,7 @@ export function EditProjectDialog({ project, onCloseAction }: {
       const newContributors = contributors;
 
       const contributorsToAdd: PublicUser[] = [];
-      const contributorsToRemove: PublicUser[] = []
+      const contributorsToRemove: PublicUser[] = [];
 
       for (const oldContributor of oldContributors) {
         if (oldContributor.user.id !== project.ownerId && !newContributors.find(u => u.id === oldContributor.user.id)) {
@@ -172,7 +174,7 @@ export function EditProjectDialog({ project, onCloseAction }: {
     } else {
       const createData = editData as CreateProjectRequestData;
       createData.contributors = contributors?.map(u => u.email);
-      const createProjectResponse = await api.projects.createProject(createData)
+      const createProjectResponse = await api.projects.createProject(createData);
       if (!createProjectResponse.success) {
         alert("Impossible de créer le projet : " + createProjectResponse.message);
         return;
@@ -188,8 +190,8 @@ export function EditProjectDialog({ project, onCloseAction }: {
       return queryResponse.data.users;
     }
 
-    return []
-  }
+    return [];
+  };
 
   return createPortal(
     <dialog ref={dialogRootRef} closedby="any" onClose={() => onCloseAction()}>
@@ -207,7 +209,8 @@ export function EditProjectDialog({ project, onCloseAction }: {
         </label>
 
         <label>Contributeurs<br/>
-          <UserSelect onSearchAction={onSearchAction} selectedUsers={contributors} setSelectedUsersAction={setContributors}/>
+          <UserSelect onSearchAction={onSearchAction} selectedUsers={contributors}
+                      setSelectedUsersAction={setContributors}/>
         </label>
 
         <input type="submit" value="Ajouter un projet"/>

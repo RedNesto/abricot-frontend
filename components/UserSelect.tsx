@@ -60,7 +60,7 @@ export default function UserSelect({ onSearchAction, selectedUsers, setSelectedU
 
   useEffect(() => {
     setDelayedChevronFlip(expanded);
-  }, [expanded])
+  }, [expanded]);
 
   const dropdownRef = useRef<HTMLDialogElement>(null);
 
@@ -92,7 +92,7 @@ export default function UserSelect({ onSearchAction, selectedUsers, setSelectedU
   };
 
   const displayedUsers = deferredQuery.length === 0 ? selectedUsers : queriedUsers;
-  let searchResults: ReactNode
+  let searchResults: ReactNode;
   if (displayedUsers.length === 0) {
     searchResults = <p className={styles.searchResults}>{deferredQuery.length < 2 ? "Aucun contributeur" : "Aucun utilisateur trouvé"}</p>;
   } else {
