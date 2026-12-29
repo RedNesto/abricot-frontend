@@ -1,0 +1,26 @@
+.topContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 60px;
+}
+
+.dashboardTitle {
+  margin: 0 0 14px 0;
+
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.dashboardSubTitle {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.viewChipList {
+  margin-left: 5px;
+  margin-bottom: 30px;
+}

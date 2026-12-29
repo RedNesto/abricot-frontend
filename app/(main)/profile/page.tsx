@@ -18,7 +18,7 @@ export default function ProfilePage() {
 
   const profile = getProfileResponse.data.user;
 
-  const onSubmitClick = async () => {
+  const onSubmit = async () => {
     const requestData: EditProfileRequestData = {};
     let updateProfile = false;
     if (newName.length > 0) {
@@ -68,34 +68,34 @@ export default function ProfilePage() {
 
   return (
     <main className="main-container">
-      <div>
+      <div style={{marginBottom: "41px"}}>
         <h2>Mon compte</h2>
         <p>{profile.name}</p>
       </div>
 
-      <form>
-        <label htmlFor="name">Nom</label>
-        <input type="text" id="name" autoComplete="name" placeholder={profile.name ?? ""} value={newName}
-               onChange={e => setNewName(e.target.value)}/>
+      <form className="form" onSubmit={onSubmit}>
+        <label>Nom<br/>
+          <input type="text" autoComplete="name" placeholder={profile.name ?? ""} value={newName}
+                 onChange={e => setNewName(e.target.value)}/>
+        </label>
 
-        <label htmlFor="email">Email</label>
-        <input type="email" id="email" autoComplete="email" placeholder={profile.email} value={newEmail}
-               onChange={e => setNewEmail(e.target.value)}/>
+        <label>Email<br/>
+          <input type="email" autoComplete="email" placeholder={profile.email} value={newEmail}
+                 onChange={e => setNewEmail(e.target.value)}/>
+        </label>
 
-        <label htmlFor="new-password">Nouveau mot de passe</label>
-        <input type="password" id="new-password" autoComplete="new-password" placeholder="Nouveau mot de passe"
-               value={newPassword}
-               onChange={e => setNewPassword(e.target.value)}/>
+        <label>Nouveau mot de passe<br/>
+          <input type="password" autoComplete="new-password" placeholder="Nouveau mot de passe"
+                 value={newPassword} onChange={e => setNewPassword(e.target.value)}/>
+        </label>
 
-        <label htmlFor="current-password">Mot de passe actuel</label>
-        <input type="password" id="current-password" autoComplete="current-password" placeholder="Mot de passe actuel"
-               value={currentPassword}
-               onChange={e => setCurrentPassword(e.target.value)}/>
+        <label>Mot de passe actuel<br/>
+          <input type="password" autoComplete="current-password" placeholder="Mot de passe actuel"
+                 value={currentPassword} onChange={e => setCurrentPassword(e.target.value)}/>
+        </label>
+
+        <input type="submit" value="Modifier les informations"/>
       </form>
-
-      <div>
-        <button onClick={onSubmitClick}>Modifier les informations</button>
-      </div>
     </main>
   );
 }

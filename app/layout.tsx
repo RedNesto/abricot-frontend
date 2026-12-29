@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { interSans } from "@/app/fonts";
+import { interSans, manropeSans } from "@/app/fonts";
 
 export const metadata: Metadata = {
   title: "Abricot",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={interSans.className}>
+    <html lang="fr" className={[interSans.className, manropeSans.variable].join(" ")}>
     <body>{children}</body>
     </html>)
 }
