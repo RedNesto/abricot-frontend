@@ -3,8 +3,9 @@
 import styles from "./layout.module.css";
 import { getLoginUserData } from "@/app/api";
 import { CalendarIcon, TaskIcon } from "@/app/icons";
-import { MouseEventHandler, ReactElement } from "react";
+import { MouseEventHandler, ReactElement, useState } from "react";
 import { redirect, usePathname } from "next/navigation";
+import { EditProjectDialog } from "@/app/(main)/projects/page";
 
 const DashboardViews: { icon: ReactElement, label: string, route: string }[] = [
   { label: "Liste", icon: TaskIcon, route: "/dashboard/list" },
@@ -14,13 +15,16 @@ const DashboardViews: { icon: ReactElement, label: string, route: string }[] = [
 export default function Home({ taskView }: LayoutProps<"/dashboard">) {
   const name = getLoginUserData()?.name;
   const pathname = usePathname();
+  const [isCreatingProject, setIsCreatingProject] = useState(false);
 
   const onCreateProjectClick: MouseEventHandler = () => {
-    // TODO
+    setIsCreatingProject(true);
   };
 
   return (
     <main>
+      {isCreatingProject ? <EditProjectDialog project={null} onCloseAction={() => setIsCreatingProject(false)}/> : ""}
+
       <div className={styles.topContainer}>
         <div>
           <h1 className={styles.dashboardTitle}>Tableau de bord</h1>

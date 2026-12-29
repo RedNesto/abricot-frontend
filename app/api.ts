@@ -329,6 +329,10 @@ export type ProjectResponseData = {
   project: Project,
 }
 
+export type GetProjectResponseData = {
+  project: ProjectWithTasks,
+}
+
 export type CreateContributorRequestData = {
   email: string,
   role?: MemberRole,
@@ -345,8 +349,8 @@ export const projects = {
   createProject: (data: CreateProjectRequestData): Promise<ApiResponse<ProjectResponseData>> => {
     return doRequest<ProjectResponseData>("/projects", "POST", data);
   },
-  getProject: (projectId: string): Promise<ApiResponse<ProjectResponseData>> => {
-    return doRequest<ProjectResponseData>(`/projects/${encodeURIComponent(projectId)}`, "GET");
+  getProject: (projectId: string): Promise<ApiResponse<GetProjectResponseData>> => {
+    return doRequest<GetProjectResponseData>(`/projects/${encodeURIComponent(projectId)}`, "GET");
   },
   editProject: (projectId: string, data: EditProjectRequestData): Promise<ApiResponse<ProjectResponseData>> => {
     return doRequest<ProjectResponseData>(`/projects/${encodeURIComponent(projectId)}`, "PUT", data);
