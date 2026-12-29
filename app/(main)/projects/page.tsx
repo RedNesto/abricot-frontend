@@ -13,7 +13,8 @@ import UserSelect from "@/components/UserSelect";
 
 export default function ProjectsPage() {
   const [updateCounter, setUpdateCounter] = useState(0);
-  const getProjectsResponse = useApi(async api => api.dashboard.getProjectsWithTasks(), null, [updateCounter]);
+  const getProjectsResponse = useApi(async api => api.projects.getProjects(), null, [updateCounter]);
+  const sortedProjects = getProjectsResponse?.data.projects.sort((a, b) => a.name.localeCompare(b.name));
   const [isCreatingProject, setIsCreatingProject] = useState(false);
 
   const onCreateProjectClick = () => {
@@ -40,21 +41,27 @@ export default function ProjectsPage() {
       </div>
 
       <div className={styles.projectsGrid}>
-        {getProjectsResponse?.data.projects.map((project) => (<ProjectCard key={project.id} project={project}/>))}
+        {sortedProjects?.map((project) => (<ProjectCard key={project.id} projectId={project.id}/>))}
       </div>
     </main>
   );
 }
 
-function ProjectCard({ project }: { project: ProjectWithTasks }) {
+function ProjectCard({ projectId }: { projectId: string }) {
   // Il est nécessaire de faire une requête par projet parce que GET /dashboard/projects-with-tasks n'inclut pas les membres...
-  const getFullProjectDataResponse = useApi(async api => await api.projects.getProject(project.id), null, [project.id]);
-  const members = getFullProjectDataResponse?.data.project.members;
+  const getFullProjectDataResponse = useApi(async api => await api.projects.getProject(projectId), null, [projectId]);
+  const project = getFullProjectDataResponse?.data.project;
+  if (!project) {
+    return null;
+  }
 
-  let completedTasksCount = project.tasks
+  const members = project?.members;
+  const tasks = project?.tasks ?? [];
+
+  const completedTasksCount = tasks
     .filter(task => task.status == "DONE" || task.status == "CANCELLED")
     .length;
-  const projectProgress = completedTasksCount / project.tasks.length;
+  const projectProgress = completedTasksCount / tasks.length;
   const formattedProjectProgress = (projectProgress * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 });
   return (
     <article className={styles.projectCard}>
@@ -69,7 +76,7 @@ function ProjectCard({ project }: { project: ProjectWithTasks }) {
 
         </div>
         <progress value={projectProgress}/>
-        <p className={styles.progressCaption}>{completedTasksCount} / {project.tasks.length} tâches terminées</p>
+        <p className={styles.progressCaption}>{completedTasksCount} / {tasks.length} tâches terminées</p>
       </div>}
 
       <div>
