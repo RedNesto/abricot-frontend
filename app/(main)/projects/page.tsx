@@ -2,7 +2,7 @@
 
 import styles from "./page.module.css";
 import * as api from "@/app/api";
-import { CreateProjectRequestData, EditProjectRequestData, Project, ProjectWithTasks, useApi } from "@/app/api";
+import { CreateProjectRequestData, EditProjectRequestData, Project, PublicUser, useApi } from "@/app/api";
 import { TeamIcon, XIcon } from "@/app/icons";
 import { getInitials } from "@/app/utils";
 import Tag, { TagKind } from "@/components/Tag";
@@ -88,7 +88,7 @@ function ProjectCard({ projectId }: { projectId: string }) {
 
           <div className={styles.memberList}>
             {members?.map(member => (
-              <div key={member.id} className={styles.memberCircle} title={member.user.name}>{getInitials(member.user.name)}</div>
+              <div key={member.id} className={styles.memberCircle} title={member.user.name ?? undefined}>{getInitials(member.user.name)}</div>
             ))}
           </div>
         </div>
@@ -126,7 +126,42 @@ export function EditProjectDialog({ project, onCloseAction }: {
     }
 
     if (project) {
-      // TODO implémenter la modification des contributeurs
+      const oldContributors = project.members;
+      const newContributors = contributors;
+
+      const contributorsToAdd: PublicUser[] = [];
+      const contributorsToRemove: PublicUser[] = []
+
+      for (const oldContributor of oldContributors) {
+        if (oldContributor.user.id !== project.ownerId && !newContributors.find(u => u.id === oldContributor.user.id)) {
+          contributorsToRemove.push(oldContributor.user);
+        }
+      }
+
+      for (const newContributor of newContributors) {
+        if (newContributor.id !== project.ownerId && !oldContributors.find(m => m.user.id === newContributor.id)) {
+          contributorsToAdd.push(newContributor);
+        }
+      }
+
+      if (contributorsToAdd.length > 0) {
+        for (const contributor of contributorsToAdd) {
+          const addContributorResponse = await api.projects.addContributor(project.id, { email: contributor.email });
+          if (!addContributorResponse.success) {
+            alert(`Impossible d'ajouter le contributeur ${contributor.name} (${contributor.email}) : ${addContributorResponse.message}`);
+          }
+        }
+      }
+
+      if (contributorsToRemove.length > 0) {
+        for (const contributor of contributorsToRemove) {
+          const removeContributorResponse = await api.projects.removeContributor(project.id, contributor.id);
+          if (!removeContributorResponse.success) {
+            alert(`Impossible de retirer un contributeur ${contributor.name} (${contributor.email}) : ${removeContributorResponse.message}`);
+          }
+        }
+      }
+
       const editProjectResponse = await api.projects.editProject(project.id, editData);
       if (!editProjectResponse.success) {
         alert("Impossible de modifier le projet : " + editProjectResponse.message);

@@ -7,11 +7,12 @@ import {
   EditTaskRequestData,
   getLoginUserData,
   Project,
+  ProjectWithTasks,
   Task,
   TaskComment,
-  useApi
+  useApi,
 } from "@/app/api";
-import { notFound, useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
 import { CalendarIcon, ChevronIcon, EllipsisIcon, LeftArrowIcon, XIcon } from "@/app/icons";
 import Link from "next/link";
 import { getInitials } from "@/app/utils";
@@ -19,7 +20,8 @@ import Tag, { TagKind, TaskStatusInput, TaskStatusTag } from "@/components/Tag";
 import SearchInput from "@/components/SearchInput";
 import {
   MouseEventHandler,
-  Ref, RefCallback,
+  Ref,
+  RefCallback,
   SubmitEventHandler,
   useDeferredValue,
   useEffect,
@@ -28,6 +30,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { EditProjectDialog } from "@/app/(main)/projects/page";
 
 export default function ProjectPage() {
   const params = useParams<{ projectId: string }>();
@@ -38,6 +41,7 @@ export default function ProjectPage() {
     focusedTaskCard?.scrollIntoView({ behavior: "smooth", block: "start" })
   };
 
+  const [editingProject, setIsEditingProject] = useState(false);
   const [creatingTask, setIsCreatingTask] = useState(false);
 
   const [taskStatusFilter, setTaskStatusFilter] = useState("ALL");
@@ -46,8 +50,9 @@ export default function ProjectPage() {
 
   const getProjectResponse = useApi(async api => api.projects.getProject(params.projectId), null, [params.projectId]);
   const getTasksResponse = useApi(async api => api.tasks.getTasks(params.projectId), null, [params.projectId]);
+  const [updatedProject, setUpdatedProject] = useState<ProjectWithTasks | null>(null);
 
-  const project = getProjectResponse?.data?.project;
+  const project = updatedProject ?? getProjectResponse?.data?.project;
   const [updatedTasks, setUpdatedTasks] = useState<Task[] | null>(null);
   const tasks = updatedTasks ?? getTasksResponse?.data?.tasks;
 
@@ -101,6 +106,13 @@ export default function ProjectPage() {
     setUpdatedTasks(copy);
   }
 
+  const onEditProjectDialogClose = (project?: Project) => {
+    if (project) {
+      setUpdatedProject({ ...project, tasks: tasks } as ProjectWithTasks);
+    }
+    setIsEditingProject(false);
+  };
+
   const onCreateDialogClose = (task?: Task) => {
     if (task) {
       updateTask(task);
@@ -110,6 +122,7 @@ export default function ProjectPage() {
 
   return (
     <main>
+      {editingProject ? <EditProjectDialog project={project} onCloseAction={onEditProjectDialogClose} /> : ""}
       {creatingTask ? <EditTaskDialog project={project} task={null} onCloseAction={onCreateDialogClose} /> : ""}
       <div className={styles.topContainer}>
         <div>
@@ -118,7 +131,7 @@ export default function ProjectPage() {
           <div className={styles.projectInfoContainer}>
             <div className={styles.projectNameContainer}>
               <h1 className={styles.projectName}>{project.name}</h1>
-              <Link className={styles.editProject} href={`/project/${params.projectId}/edit`}>Modifier</Link>
+              <Link className={styles.editProject} href="" onClick={() => setIsEditingProject(true)}>Modifier</Link>
             </div>
             <p className={styles.projectDescription}>{project.description}</p>
           </div>
