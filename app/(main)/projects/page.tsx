@@ -187,7 +187,13 @@ export function EditProjectDialog({ project, onCloseAction }: {
   let onSearchAction = async (query: string) => {
     const queryResponse = await api.users.search(query);
     if (queryResponse.success) {
-      return queryResponse.data.users;
+      return queryResponse.data.users.map(user => {
+        if (user.id === project?.ownerId) {
+          return { ...user, forced: false };
+        }
+
+        return user;
+      });
     }
 
     return [];

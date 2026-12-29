@@ -17,8 +17,10 @@ import {
 import { ChevronIcon } from "@/app/icons";
 import { createPortal } from "react-dom";
 
-type UserSelectProps = {
-  onSearchAction: (query: string) => Promise<PublicUser[]>,
+export type SelectablePublicUser = PublicUser & { forced?: boolean }
+
+export type UserSelectProps = {
+  onSearchAction: (query: string) => Promise<SelectablePublicUser[]>,
   selectedUsers: PublicUser[],
   setSelectedUsersAction: (users: PublicUser[]) => void,
 }
@@ -26,7 +28,7 @@ type UserSelectProps = {
 export default function UserSelect({ onSearchAction, selectedUsers, setSelectedUsersAction }: UserSelectProps) {
   const [expanded, setExpanded] = useState(false);
 
-  const [queriedUsers, setQueriedUsers] = useState<PublicUser[]>([]);
+  const [queriedUsers, setQueriedUsers] = useState<SelectablePublicUser[]>([]);
 
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
@@ -91,7 +93,7 @@ export default function UserSelect({ onSearchAction, selectedUsers, setSelectedU
     }
   };
 
-  const displayedUsers = deferredQuery.length === 0 ? selectedUsers : queriedUsers;
+  const displayedUsers: SelectablePublicUser[] = deferredQuery.length === 0 ? selectedUsers : queriedUsers;
   let searchResults: ReactNode;
   if (displayedUsers.length === 0) {
     searchResults = <p className={styles.searchResults}>{deferredQuery.length < 2 ? "Aucun contributeur" : "Aucun utilisateur trouvé"}</p>;
@@ -99,8 +101,8 @@ export default function UserSelect({ onSearchAction, selectedUsers, setSelectedU
     searchResults = <ul className={styles.searchResults}>{displayedUsers.map(user => (
       <li key={user.id}>
         <label>
-          <input type="checkbox" value={user.email}
-                 checked={!!selectedUsers.find(u => u.email === user.email)} onChange={onContributorChange}/>
+          <input type="checkbox" value={user.email} disabled={user.forced !== undefined}
+                 checked={user.forced ?? !!selectedUsers.find(u => u.email === user.email)} onChange={onContributorChange}/>
           {user.name}
         </label>
       </li>
