@@ -1,0 +1,137 @@
+.assignedTasksTopContainer {
+  display: flex;
+
+  justify-content: space-between;
+}
+
+.assignedTasksTitle {
+  margin: 0 0 8px 0;
+
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.assignedTasksSubTitle {
+  margin: 0;
+
+  font-size: 16px;
+  font-weight: 400;
+}
+
+
+.searchBar {
+  display: flex;
+  align-items: center;
+
+  height: fit-content;
+
+  padding: 23px 32px;
+
+  color: var(--neutral-grey-600);
+  --icon-fill: var(--neutral-grey-600);
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 8px;
+}
+
+.searchBar input {
+  font-size: 14px;
+  border: none;
+}
+
+.searchBar input:focus {
+  outline: none;
+}
+
+
+.listTasksViewContainer {
+  display: flex;
+  flex-direction: column;
+
+  margin-top: 40px;
+
+  gap: 17px;
+}
+
+
+.taskCard {
+  display: grid;
+  grid-template-areas: "text"
+                       "info";
+  gap: 32px;
+
+  padding: 25px 40px;
+
+  border: 1px solid var(--neutral-grey-200);
+  border-radius: 10px;
+}
+
+.taskCard .mainText {
+  grid-area: text;
+}
+
+.taskCard .title {
+  width: fit-content;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.taskCard .description {
+  width: fit-content;
+  margin: 7px 0;
+  color: var(--neutral-grey-600);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.taskCard .bottomBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.taskCard .infoBar {
+  grid-area: info;
+  display: flex;
+  flex-wrap: wrap;
+
+  align-self: end;
+  align-items: center;
+  gap: 15px;
+
+  color: var(--neutral-grey-600);
+  --icon-fill: var(--neutral-grey-600);
+
+  font-size: 12px;
+}
+
+.taskCard .infoBar p {
+  display: flex;
+  align-self: center;
+  margin: 0;
+  gap: 5px;
+  text-wrap: nowrap;
+}
+
+.taskCard .statusTag {
+  display: flex;
+  justify-content: space-between;
+}
+
+.taskCard .viewButtonWrapper {
+  display: flex;
+  grid-area: view;
+  justify-self: end;
+}
+
+.taskCard .viewButton {
+  padding-left: 44px;
+  padding-right: 44px;
+}
+
+@media (max-width: 920px) {
+  .taskCard {
+    gap: 8px;
+  }
+}
