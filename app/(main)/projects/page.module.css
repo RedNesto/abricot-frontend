@@ -118,6 +118,8 @@
 
 .projectCard .memberList {
   display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .memberList > * {
